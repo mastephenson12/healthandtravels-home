@@ -1,0 +1,27 @@
+# Strava and AllTrails integration
+
+The `/trail-apps` page combines curated AllTrails maps and a browser-only activity-link tool. Destination guides for Papago, Estrella and Woods Canyon include the same click-to-load maps and a link to the tool. No OAuth app or provider credentials are required. This is public-link and embed integration, not API synchronization or GPS recording on Health & Travels.
+
+## Sources checked November 29, 2026
+
+- Strava embed help: https://support.strava.com/en-us/articles/15402053-sharing-your-activities-and-routes-with-a-strava-embed
+- Strava official embed template: https://partners.strava.com/pb/resources/how-to-embed-a-strava-activity
+- AllTrails sharing and embeds: https://support.alltrails.com/hc/en-us/articles/360019246111-How-to-share-a-trail
+- AllTrails custom routes: https://support.alltrails.com/hc/en-us/articles/360029314591-How-to-share-a-custom-route
+
+The official AllTrails connector confirmed trail identity and location (not just similar trail names): Hole in the Rock Trail, Papago Park, ID 10263781; Gila Trail, Estrella Mountain Regional Park, ID 10266463; Woods Canyon Lake Loop, Apache Sitgreaves National Forest, ID 10005460. Their `/widget/trail/us/arizona/...` embed endpoints all returned HTML with HTTP 200. No provider rating, review text, photos, API key or personal activity data was copied into the site.
+
+## Behavior and boundaries
+
+- All maps require an explicit Load map click. Destination links work without JavaScript.
+- Strava uses the official `strava-embeds.com/embed.js` placeholder/bootstrap mechanism, not the retired `/activities/.../embed/...` URL format. Public visibility may be required by Strava. Private or removed activities retain a direct-link fallback.
+- The link tool accepts full HTTPS Strava activity/route URLs and supported AllTrails trail, activity or custom-map URLs. It drops query/fragment data and rejects credentials, unusual ports, lookalike domains and unsupported paths. Short app links must first be opened by the visitor and copied as full URLs. No server-side URL fetching occurs.
+- AllTrails trail URLs support in-page previews. Recorded activities and custom-map URLs remain direct links; the site does not invent their embed URLs.
+- Saving is explicit and local: at most 20 canonical URLs and optional 80-character titles under `ht-trail-app-links-v1`. Restored records are revalidated. Blocked storage, clipboard and native-share failures get visible fallbacks. Share cancellation is quiet.
+- The tools page deliberately has no Google Analytics script to avoid automatic outbound-link or form measurement of visitor-entered activity links. Existing destination-page measurement remains unchanged.
+- Email opens a mailto draft for the visitor to review and send. It is not a backend submission or a public contribution feed. Permission must be confirmed before featuring someone’s activity publicly.
+- Site HTML, scripts and privacy copy distinguish a trail listing from a recorded Health & Travels field visit. The integration does not establish trail safety, accessibility, opening status or offline navigation.
+
+## Validation
+
+Run `node --test scripts/*.test.cjs tests/*.test.cjs`. The new parser/storage tests exercise unsafe URLs, normalized identities, unsupported embed types, actionable short-link handling and corrupted/restored local data. Also check provider previews, save/reload/remove and sharing fallbacks in a browser. No production user account is required to test the curated AllTrails maps. A real authorized public Strava activity is still required to validate that activity’s content, rather than just the loader.
