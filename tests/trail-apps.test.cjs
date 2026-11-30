@@ -33,3 +33,12 @@ test('restoring saved links revalidates hosts and types, deduplicates canonical 
  assert.deepEqual(readSaved('{bad'),[]);assert.deepEqual(readSaved('{}'),[]);
  assert.equal(readSaved(JSON.stringify(Array.from({length:30},(_,i)=>({url:'https://strava.com/activities/'+(i+1)})))).length,20);
 });
+
+test('onX hiking listings save canonical links without using a provider embed',()=>{
+ const url='https://www.onxmaps.com/backcountry/trails/hiking/us/arizona/hole-in-the-rock-trail-g8zly540eq1w';
+ const item=normaliseLink(url+'?tracking=test#map');
+ assert.equal(item.provider,'onX Backcountry');assert.equal(item.url,url);
+ assert.equal(allTrailsEmbed(url),null);
+ assert.equal(readSaved(JSON.stringify([{url:item.url,title:'Papago'}]))[0].provider,'onX Backcountry');
+ for(const bad of ['https://onxmaps.com.evil.test/backcountry/trails/hiking/us/arizona/test','https://www.onxmaps.com/offroad/trails/us/arizona/test','https://www.onxmaps.com/backcountry/trails/hiking/us/arizona/%3Cscript%3E','https://webmap.onxmaps.com/backcountry/share/test'])assert.throws(()=>normaliseLink(bad));
+});

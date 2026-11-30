@@ -2,7 +2,7 @@
   'use strict';
   const STORAGE_KEY = 'ht-trail-app-links-v1';
   function normaliseLink(value) {
-    if (typeof value !== 'string' || value.length > 2048) throw new Error('Paste a complete Strava or AllTrails link.');
+    if (typeof value !== 'string' || value.length > 2048) throw new Error('Paste a complete Strava, AllTrails or onX Backcountry trail link.');
     let u;
     try { u = new URL(value.trim()); } catch (_) { throw new Error('Paste a complete link beginning with https://.'); }
     if (u.protocol !== 'https:' || u.username || u.password || u.port) throw new Error('Use an https:// link without sign-in details or a custom port.');
@@ -18,7 +18,12 @@
       if (!m) throw new Error('Use an AllTrails trail, recorded activity or custom-map link copied from its Share menu.');
       return {provider:'AllTrails', url:'https://www.alltrails.com/' + m[1], kind:m[1].startsWith('trail/') ? 'trail' : 'shared-map', path:m[1]};
     }
-    throw new Error('Choose a link from strava.com or alltrails.com. Other websites cannot be previewed here.');
+    if (host === 'onxmaps.com' || host === 'www.onxmaps.com') {
+      const m = path.match(/^\/backcountry\/trails\/hiking\/us\/[a-z-]+\/[a-z0-9-]+$/);
+      if (!m) throw new Error('Use a full onX Backcountry hiking trail listing. Shared Markup links can be opened directly in onX.');
+      return {provider:'onX Backcountry', url:'https://www.onxmaps.com' + path, kind:'trail'};
+    }
+    throw new Error('Choose a supported strava.com, alltrails.com or onxmaps.com trail link.');
   }
   function readSaved(raw) {
     try {
@@ -56,6 +61,10 @@
     return stravaLoader;
   }
   function previewControls(item, container) {
+    if (item.provider === 'onX Backcountry') {
+      container.append(node('p','Open this trail on onX using the link above. Download offline maps in the onX Backcountry app before leaving service; saving a link here does not download a map.'));
+      return;
+    }
     if (item.provider === 'AllTrails' && item.kind !== 'trail') {
       container.append(node('p','Open this activity or custom map in AllTrails using the link above. In-page previews are available for trail pages.')); return;
     }
