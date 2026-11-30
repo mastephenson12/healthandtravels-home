@@ -25,3 +25,11 @@ The official AllTrails connector confirmed trail identity and location (not just
 ## Validation
 
 Run `node --test scripts/*.test.cjs tests/*.test.cjs`. The new parser/storage tests exercise unsafe URLs, normalized identities, unsupported embed types, actionable short-link handling and corrupted/restored local data. Also check provider previews, save/reload/remove and sharing fallbacks in a browser. No production user account is required to test the curated AllTrails maps. A real authorized public Strava activity is still required to validate that activity’s content, rather than just the loader.
+
+## Live verification
+
+Released in PR #148. Confirmed the tools page, script, homepage entry and three guide integrations respond with HTTP 200. Browser-tested canonical link preview, save/reload/view/copy/remove, lookalike-host rejection, and the official Strava documentation example embed. No example activity was saved or published as Health & Travels content.
+
+The test browser reported no MapboxGL graphics support for AllTrails. The follow-up checks graphics support on explicit Load map, offers a direct-link fallback when unavailable, and sandboxes AllTrails widgets without modal permission so provider compatibility alerts cannot interrupt the entire page. AllTrails trail URLs remain available without graphics support or JavaScript. Mobile hardware is not yet tested.
+
+The protected preview remained protected: automatic approval review rejected creation of an additional public preview-sharing URL. No sharing link or access-control change was made.

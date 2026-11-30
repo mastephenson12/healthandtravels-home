@@ -66,7 +66,18 @@
       if (holder.childNodes.length) {holder.replaceChildren();button.textContent='Load ' + item.provider + ' map';return;}
       button.disabled=true;
       try {
-        if(item.provider==='AllTrails') holder.append(frame(allTrailsEmbed(item.url),'AllTrails trail map'));
+        if(item.provider==='AllTrails') {
+          const canvas=doc.createElement('canvas');
+          let gl=null;
+          try {gl=canvas.getContext('webgl2',{failIfMajorPerformanceCaveat:true}) || canvas.getContext('webgl',{failIfMajorPerformanceCaveat:true});} catch (_) {}
+          if(!gl) holder.append(node('p','This browser cannot display the interactive map. Open the trail in AllTrails using the link above.'));
+          else {
+            const release=gl.getExtension('WEBGL_lose_context');if(release)release.loseContext();
+            const map=frame(allTrailsEmbed(item.url),'AllTrails trail map');
+            map.setAttribute('sandbox','allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation');
+            holder.append(map);
+          }
+        }
         else {
           const placeholder=node('div');placeholder.className='strava-embed-placeholder'; placeholder.dataset.embedType=item.kind;placeholder.dataset.embedId=item.id;placeholder.dataset.fullWidth='true';placeholder.dataset.style='standard';holder.append(placeholder);
           await loadStrava();
