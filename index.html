@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Health & Travels | Find Your Next Arizona Family Adventure</title>
-  <meta name="description" content="Find an Arizona family adventure based on who is going, how much time you have, how far you want to drive, and what sounds fun. Then build the trip with Sage.">
+  <title>Arizona Adventure Finder for Families &amp; Friends | Health &amp; Travels</title>
+  <meta name="description" content="Find Arizona adventures for families and groups of friends. Compare outings by starting point, time, drive distance and comfort needs, then build a free day plan.">
   <link rel="stylesheet" href="/saturday-plan.css">
   <link rel="canonical" href="https://healthandtravels.com/">
   <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/mastephenson12/sage-suite-hub/main/assets/Health%20ad%20Travels%20Logo%20512x512.png">
@@ -90,7 +90,7 @@
       "@id": "https://healthandtravels.com/#organization",
       "name": "Health & Travels",
       "url": "https://healthandtravels.com/",
-      "description": "Arizona family adventure guides, practical trip-planning tools, and a free Monday newsletter.",
+      "description": "Arizona adventure guides for families and groups of friends, practical trip-planning tools, and a free Monday newsletter.",
       "logo": {
         "@type": "ImageObject",
         "url": "https://healthandtravels.com/Health%20ad%20Travels%20Logo%20512x512.png",
@@ -141,7 +141,7 @@
 </head>
 <body>
   <a class="skip-link" href="#adventure-finder">Skip to adventure finder</a>
-  <div class="network-bar"><div class="network-inner"><span>Health &amp; Travels Network</span><span>Arizona family adventures</span></div></div>
+  <div class="network-bar"><div class="network-inner"><span>Health &amp; Travels Network</span><span>Arizona adventures for families and friends</span></div></div>
   <header class="site-header">
     <a href="/" class="brand" aria-label="Health and Travels home"><img src="https://raw.githubusercontent.com/mastephenson12/sage-suite-hub/main/assets/Health%20ad%20Travels%20Logo%20512x512.png" alt="" width="48" height="48"><span class="brand-name">Health &amp; Travels</span></a>
     <nav aria-label="Primary navigation"><a href="#adventure-finder">Find an adventure</a><a href="/arizona">Arizona guides</a><a href="/plan-and-pack">Plan &amp; Pack</a><a href="/arizona-family-hiking-safety-guide">Trail safety</a><a href="/adventure-map">Adventure Map</a></nav>
@@ -152,9 +152,9 @@
     <div class="hero-inner">
       <div class="hero-layout">
         <div>
-          <p class="eyebrow">Arizona made easier for families</p>
-          <h1>Find your family’s next Arizona adventure.</h1>
-          <p class="hero-copy">Tell us what fits your family. Compare up to three outings, build a practical day plan, and keep it on your phone. Refine it with Sage whenever you want. Free, with no account needed.</p>
+          <p class="eyebrow">Arizona made easier for families and friends</p>
+          <h1>Find your next Arizona adventure.</h1>
+          <p class="hero-copy">Bring your family or a group of friends. Compare up to three outings, build a practical day plan, and keep it on your phone. Refine it with Sage whenever you want. Free, with no account needed.</p>
           <div class="hero-actions"><a class="button button-primary" href="#adventure-finder">Plan My Arizona Adventure</a></div>
           <p class="direct-plan">Already have a destination? <a href="https://sage.healthandtravels.com/trip-builder?source=health-travels-homepage&amp;utm_source=healthandtravels&amp;utm_medium=homepage_hero&amp;utm_campaign=direct_plan" data-sage-direct>Open Sage</a></p>
         </div>
@@ -167,12 +167,12 @@
 
     <div class="finder-wrap" id="adventure-finder">
       <div class="finder">
-        <div class="finder-head"><p class="eyebrow">1 · Choose</p><h2>What fits your family today?</h2><p>Five quick choices. Add comfort or food needs only if they matter to your day.</p></div>
+        <div class="finder-head"><p class="eyebrow">1 · Choose</p><h2>What fits your group today?</h2><p>Five quick choices. Add comfort or food needs only if they matter to your day.</p></div>
         <div class="finder-body">
           <form id="finderForm">
             <div class="finder-grid">
               <div class="field"><label for="origin">Where are you starting?</label><select id="origin" required><option value="" selected disabled>Choose your starting area</option><option value="phoenix">Phoenix metro</option><option value="tucson">Tucson</option><option value="flagstaff">Flagstaff / Northern Arizona</option><option value="sedona">Sedona / Verde Valley</option><option value="prescott">Prescott</option></select></div>
-              <div class="field"><label for="group">Who’s going?</label><select id="group" required><option value="" selected disabled>Choose your group</option><option value="toddlers">Family with toddlers / preschoolers</option><option value="elementary">Family with elementary-age kids</option><option value="teens">Family with tweens / teens</option><option value="mixed">Family with mixed ages</option><option value="adults">Adults only</option></select></div>
+              <div class="field"><label for="group">Who’s going?</label><select id="group" required><option value="" selected disabled>Choose your group</option><option value="toddlers">Family with toddlers / preschoolers</option><option value="elementary">Family with elementary-age kids</option><option value="teens">Family with tweens / teens</option><option value="mixed">Family with mixed ages</option><option value="adults">Friends / adults only</option></select></div>
               <div class="field"><label for="time">How much time do you have?</label><select id="time" required><option value="short">2–3 hours</option><option value="half">Half day</option><option value="full" selected>Full day</option><option value="weekend">Weekend</option></select></div>
               <div class="field"><label for="drive">How far will you drive?</label><select id="drive" required><option value="30">About 30 minutes</option><option value="60">About 60 minutes</option><option value="90" selected>About 90 minutes</option><option value="120">Up to 2 hours</option></select></div>
               <div class="field"><label for="activity">What sounds good?</label><select id="activity" required><option value="hiking">Hiking</option><option value="water">Water</option><option value="scenic">Scenic drive / views</option><option value="wildlife">Wildlife</option><option value="town">Small town</option><option value="cooler">Cooler weather</option></select></div>
@@ -209,7 +209,7 @@
           <div class="field"><label for="day-date">Outing date</label><input id="day-date" type="date"></div>
           <div class="field"><label for="day-depart">Leave home at</label><input id="day-depart" type="time" value="08:00" required></div>
           <div class="field"><label for="day-hours">Hours from leaving to getting home</label><input id="day-hours" type="number" min="1" max="16" step="0.5" value="5" required></div>
-          <div class="field"><label for="day-budget">Family spending limit ($, optional)</label><input id="day-budget" type="number" min="0" max="100000" step="0.01" placeholder="75"></div>
+          <div class="field"><label for="day-budget">Group spending limit ($, optional)</label><input id="day-budget" type="number" min="0" max="100000" step="0.01" placeholder="75"></div>
         </div>
         <details><summary>Food, costs and a backup</summary>
           <p>Blank costs mean unknown, not free. Enter your whole-group estimates after checking prices.</p>
@@ -247,7 +247,7 @@
     </section>
 
     <section class="featured-guides family-needs" aria-labelledby="family-needs-title">
-      <div class="section-heading"><p class="eyebrow">Plan around your family</p><h2 id="family-needs-title">What would make the day easier?</h2><p>Start with the detail that matters most to your crew.</p></div>
+      <div class="section-heading"><p class="eyebrow">Plan around your group</p><h2 id="family-needs-title">What would make the day easier?</h2><p>Start with the detail that matters most to your crew.</p></div>
       <div class="guide-grid">
         <article class="guide-card"><div class="guide-card-body"><h3><a href="/arizona-family-adventures-with-shade-and-bathrooms">Shade and bathrooms matter</a></h3><p>Compare outings by comfort needs, then confirm facilities and the specific route before leaving.</p><a class="guide-link" href="/arizona-family-adventures-with-shade-and-bathrooms">Compare shade and facilities</a></div></article>
         <article class="guide-card"><div class="guide-card-body"><h3><a href="/best-easy-hikes-in-arizona-for-families">A shorter walk fits better</a></h3><p>Start with family hike ideas and check distance, footing and turnaround options for your group.</p><a class="guide-link" href="/best-easy-hikes-in-arizona-for-families">Explore easier hike ideas</a></div></article>
@@ -258,7 +258,7 @@
 
     <section class="featured-guides" id="featured-guides" aria-labelledby="featured-title">
       <div class="section-heading"><p class="eyebrow">Start with a complete guide</p><h2 id="featured-title">Arizona adventures, with the details that matter</h2><p>Explore original field photos and practical advice from Health &amp; Travels. Choose an outing that fits your group before building your itinerary.</p></div>
-      <p class="guide-support"><strong>Not sure where to begin?</strong> Use the <a href="/arizona-adventures-with-kids">Arizona Family Adventure Hub</a> to choose by age, season, drive time, shade, bathrooms and trip style.</p>
+      <p class="guide-support"><strong>Who’s coming?</strong> Start with <a href="/arizona-adventures-with-kids">Arizona adventures with kids</a> for age and comfort needs, or <a href="/arizona-adventures-with-friends">Arizona adventures with friends</a> for mixed abilities, meeting points, shared costs and group reservations.</p>
       <div class="guide-grid">
         <article class="guide-card"><img src="/images/papago-hole-in-the-rock-family-trail.webp" width="800" height="600" alt="Families on the Hole-in-the-Rock formation at Papago Park" loading="lazy"><div class="guide-card-body"><h3><a href="/papago-park-with-kids">Papago Park with kids</a></h3><p>See the terrain in our original photos, compare the outing for different ages, and plan around heat, uneven footing and nearby Phoenix Zoo.</p><a class="guide-link" href="/papago-park-with-kids">Read the Papago guide →</a></div></article>
         <article class="guide-card"><img src="/images/wet-beaver-creek-red-rock-canyon.webp" width="800" height="600" alt="Red sandstone walls and Wet Beaver Creek in a green canyon" loading="lazy"><div class="guide-card-body"><h3><a href="/the-crack-wet-beaver-creek-hike">The Crack at Wet Beaver Creek</a></h3><p>A rocky seven-mile round trip deserves a realistic plan. Preview the trail photos and read about parking, water, turnaround time and swimming safety.</p><a class="guide-link" href="/the-crack-wet-beaver-creek-hike">Read the Wet Beaver Creek guide →</a></div></article>
