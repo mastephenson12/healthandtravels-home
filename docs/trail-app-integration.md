@@ -33,3 +33,24 @@ Released in PR #148. Confirmed the tools page, script, homepage entry and three 
 The test browser reported no MapboxGL graphics support for AllTrails. The follow-up checks graphics support on explicit Load map, offers a direct-link fallback when unavailable, and sandboxes AllTrails widgets without modal permission so provider compatibility alerts cannot interrupt the entire page. AllTrails trail URLs remain available without graphics support or JavaScript. Mobile hardware is not yet tested.
 
 The protected preview remained protected: automatic approval review rejected creation of an additional public preview-sharing URL. No sharing link or access-control change was made.
+
+## onX Backcountry first version — November 30, 2026
+
+Five public hiking trail listings added to /trail-apps, with entries in the Papago, Sedona and Grand Canyon guides. The parser accepts only HTTPS onxmaps.com Backcountry hiking listings, strips query/fragment data and uses direct links without a map embed. Existing local save/copy/share behavior applies. Shared Markup tokens and account synchronization are intentionally unsupported until their URL and permission contracts are verified.
+
+Verified provider listings:
+- Hole-in-the-Rock at Papago Park: https://www.onxmaps.com/backcountry/trails/hiking/us/arizona/hole-in-the-rock-trail-g8zly540eq1w
+- Double Butte Loop at Papago Park: https://www.onxmaps.com/backcountry/trails/hiking/us/arizona/double-butte-loop-d7861vr306lm
+- Tempe Town Lake North Bank: https://www.onxmaps.com/backcountry/trails/hiking/us/arizona/tempe-town-lake-north-bank-trail-x06pmogwj6ko
+- Bell Rock Pathway near Sedona: https://www.onxmaps.com/backcountry/trails/hiking/us/arizona/bell-rock-pathway-7062m9mpnq8e
+- Grand Canyon South Rim Trail: https://www.onxmaps.com/backcountry/trails/hiking/us/arizona/rim-trail-9069d3x0xzew
+
+Offline map source: https://onxbackcountry.zendesk.com/hc/en-us/articles/4420353475981-How-to-use-Offline-Maps
+Sharing source: https://onxbackcountry.zendesk.com/hc/en-us/articles/360052209311-Sharing-Markups-with-other-onX-Backcountry-users
+
+### Later Sage integration
+- Add an optional verified onX listing URL and checked date to each matched trail record. Unknown matches stay absent.
+- Include that direct URL and the offline preparation help link in itinerary and emailed trip packs. Do not substitute the whole mapped route for the shorter family itinerary.
+- Verify Sage's current repository and email renderer before implementation; no Sage changes in this release.
+- Verify developer/partner access, terms and visitor authorization before any route transfer or account connection. Do not imply a public API is available.
+- Test Android link opening and actual offline downloading using an authorized onX account; those provider behaviors are not verified by parser tests.
