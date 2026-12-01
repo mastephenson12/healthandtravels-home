@@ -27,9 +27,10 @@ test('sitemap URLs resolve to unique, indexable, self-canonical HTML pages', () 
 
 test('family discovery hub is in the primary sitemap and linked from home and Arizona directory', () => {
   const url = 'https://healthandtravels.com/arizona-family-adventures';
-  assert.ok(urls.includes(url));
+  assert.ok(new Set(urls).has(url));
   for (const file of ['index.html', 'arizona.html']) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
     assert.match(html, /<a\b[^>]*href="\/arizona-family-adventures"[^>]*>[^<]+<\/a>/i, file);
   }
 });
+
