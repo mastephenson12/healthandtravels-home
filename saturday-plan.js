@@ -32,7 +32,30 @@
   function planText(a, prefs, inputs, result, checks, api) {
     return ['YOUR ARIZONA DAY PLAN',a.name + ' — ' + a.area,'Date: ' + (inputs.date || 'Not chosen'),'Starting area: ' + api.originLabels[prefs.origin],'Group: ' + result.group,result.needs.join(' · '),'Planning draft: confirm route, access, hours, fees and conditions before leaving.',result.warning,'',...result.schedule,'','FOOD: ' + result.meal,'BUDGET: ' + result.costText,'Costs are your estimates, not verified prices.','BACKUP: ' + result.backup,'','BEFORE YOU CHOOSE',...result.tradeoffs,'','PACK / CHECK',...checks.map(x => (x.checked ? '[x] ' : '[ ] ') + x.value),'','Directions (confirm the correct entrance): ' + result.directions,'Guide: https://healthandtravels.com' + result.guide,'Full packing list: https://healthandtravels.com/plan-and-pack#day-hike','Safety: https://healthandtravels.com/arizona-family-hiking-safety-guide','Backup ideas: https://healthandtravels.com/arizona-family-backup-plans'].filter(x => x !== false && x != null).join('\n');
   }
-  if (typeof module === 'object' && module.exports) { module.exports = {model, planText, money, clock}; return; }
+  function calendarFile(a, prefs, inputs, result, checks, api, now = new Date()) {
+    if (result.warning) throw new Error('Increase your time or choose a closer outing before adding this plan to your calendar.');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(inputs.date)) throw new Error('Choose an outing date before adding your plan to your calendar.');
+    const start = new Date(inputs.date + 'T' + inputs.depart + ':00-07:00');
+    if (!Number.isFinite(start.getTime()) || new Date(start.getTime() - 7 * 3600000).toISOString().slice(0,10) !== inputs.date) throw new Error('Choose a valid outing date.');
+    const stamp = date => date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+    const escape = value => String(value).replace(/\\/g, '\\\\').replace(/\r\n|\r|\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,');
+    const description = 'Times are based on Arizona (America/Phoenix). Recheck conditions before leaving.\n' + planText(a,prefs,inputs,result,checks,api);
+    const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Health and Travels//Arizona Day Plan//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',
+      'UID:' + stamp(start) + '-' + encodeURIComponent(a.name) + '@healthandtravels.com','DTSTAMP:' + stamp(now),'DTSTART:' + stamp(start),'DTEND:' + stamp(new Date(start.getTime() + Number(inputs.hours) * 3600000)),
+      'SUMMARY:' + escape('Arizona adventure: ' + a.name),'LOCATION:' + escape(a.name + ', ' + a.area + ', Arizona'),'DESCRIPTION:' + escape(description),
+      'BEGIN:VALARM','TRIGGER:-PT1H','ACTION:DISPLAY','DESCRIPTION:Check conditions and pack for your Arizona adventure','END:VALARM','END:VEVENT','END:VCALENDAR'];
+    // Fold by UTF-8 byte length so long notes import correctly in calendar apps.
+    return lines.map(line => {
+      let folded = '', bytes = 0;
+      for (const char of line) {
+        const code = char.codePointAt(0), size = code < 128 ? 1 : code < 2048 ? 2 : code < 65536 ? 3 : 4;
+        if (bytes + size > 75) { folded += '\r\n '; bytes = 1; }
+        folded += char; bytes += size;
+      }
+      return folded;
+    }).join('\r\n') + '\r\n';
+  }
+  if (typeof module === 'object' && module.exports) { module.exports = {model, planText, calendarFile, money, clock}; return; }
   const api = window.HTDayPlanner;
   if (!api) return;
   const el = id => document.getElementById(id), panel = el('saturday-plan'), status = el('day-status');
@@ -89,6 +112,17 @@
   el('day-copy').addEventListener('click', async () => { if (!render()) return; try { await navigator.clipboard.writeText(text()); status.textContent = 'Complete plan copied. Paste it into a message or note.'; track('copied'); } catch (_) { fallback('Automatic copying is unavailable.'); } });
   el('day-share').addEventListener('click', async () => { if (!render()) return; try { if (!navigator.share) { el('day-copy').click(); return; } await navigator.share({title:'Our Arizona day plan',text:text()}); status.textContent = 'Plan shared.'; track('shared'); } catch (error) { if (error.name !== 'AbortError') fallback('Sharing is unavailable.'); } });
   el('day-download').addEventListener('click', () => { if (!render()) return; try { const url = URL.createObjectURL(new Blob([text()],{type:'text/plain;charset=utf-8'})); const a = document.createElement('a'); a.href = url; a.download = 'arizona-day-plan.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url),60000); status.textContent = 'Text download requested. Check Downloads; if it did not appear, use Copy Day Plan or Print / Save PDF.'; track('download_requested'); } catch (_) { fallback('The download could not start.'); } });
+  el('day-calendar').addEventListener('click', () => {
+    if (!render()) return;
+    try {
+      const content = calendarFile(selected,prefs,values(),current(),checks(),api);
+      const url = URL.createObjectURL(new Blob([content],{type:'text/calendar;charset=utf-8'}));
+      const link = document.createElement('a'); link.href = url; link.download = 'arizona-day-plan.ics'; document.body.appendChild(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(url),60000);
+      status.textContent = 'Calendar file requested. Open it in your calendar app and confirm the event. It includes your plan and a one-hour reminder; times use Arizona time. If your phone cannot import it, use Share Day Plan or Download Text Copy.';
+      track('calendar_requested');
+    } catch (error) { status.textContent = error.message; }
+  });
   el('day-print').addEventListener('click', () => { if (render()) { window.print(); track('print_requested'); } });
   el('day-sage').addEventListener('click', event => { if (!render()) event.preventDefault(); else track('sage_opened'); });
   checks().forEach(x => x.addEventListener('change', () => { status.textContent = 'Packing checks changed. Save again to keep them.'; }));
