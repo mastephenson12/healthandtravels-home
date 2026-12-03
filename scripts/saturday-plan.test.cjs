@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const {model, planText, calendarFile} = require('../saturday-plan.js');
+const {model, planText, calendarFile, calendarLink} = require('../saturday-plan.js');
 const html = fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
 const source = fs.readFileSync(require('node:path').join(__dirname,'../saturday-plan.js'),'utf8');
 const finder = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)].find(m=>m[1].includes('const adventures ='))[1];
@@ -47,14 +47,15 @@ function runtime(saved, blocked=false, navigator={}) {
   focus(){} scrollIntoView(){} select(){} remove(){}
   click(){return this.listeners.click?.({preventDefault(){}});}
  }
+ const opened = [];
  const nodes = new Map(), pack = ['Forecast','Water','Directions','Bathrooms'].map(value=>Object.assign(new Element(),{value}));
  const get = id => {if(!nodes.has(id))nodes.set(id,new Element(id));return nodes.get(id);};
  const storage = new Map(saved ? [['healthTravelsDayPlan.v1',JSON.stringify(saved)]] : []);
  const document = {getElementById:get,createElement:()=>new Element(),body:new Element()};
- const ctx = vm.createContext({window:{HTDayPlanner:{...api,validPreferences:p=>p?.origin==='phoenix'},matchMedia:()=>({matches:true}),print(){}},document,currentShortlist:{preferences:prefs},localStorage:{getItem:k=>{if(blocked)throw Error();return storage.get(k)||null;},setItem:(k,v)=>{if(blocked)throw Error();storage.set(k,v);},removeItem:k=>storage.delete(k)},navigator,URL,URLSearchParams,Blob,setTimeout:()=>{}});
+ const ctx = vm.createContext({window:{HTDayPlanner:{...api,validPreferences:p=>p?.origin==='phoenix'},matchMedia:()=>({matches:true}),print(){},open:(...args)=>opened.push(args)},document,currentShortlist:{preferences:prefs},localStorage:{getItem:k=>{if(blocked)throw Error();return storage.get(k)||null;},setItem:(k,v)=>{if(blocked)throw Error();storage.set(k,v);},removeItem:k=>storage.delete(k)},navigator,URL,URLSearchParams,Blob,setTimeout:()=>{}});
  vm.runInContext(source,ctx);
  function build(){get('resultGrid').listeners.click({target:{closest:()=>({dataset:{dayPlan:'0'}})}});}
- return {get,pack,storage,build};
+ return {get,pack,storage,build,opened};
 }
 test('choose, edit, save and reload restores schedule, food, costs and packing',()=>{
  const r=runtime();r.build();assert.equal(r.get('saturday-plan').hidden,false);
@@ -96,4 +97,32 @@ test('calendar uses Arizona time, preserves the plan and folds UTF-8 lines',()=>
 test('calendar button gives a useful message when no date is chosen',()=>{
  const r=runtime(); r.build(); r.get('day-calendar').click();
  assert.match(r.get('day-status').textContent,/Choose an outing date/);
+});
+
+test('calendar choices preserve edited notes, exact UTC times and separate Outlook accounts',()=>{
+ const custom = {...inputs,depart:'23:00',meal:'Lunch & snacks; café 🌵\nBring water'};
+ const result = model(a,prefs,custom,api);
+ for(const provider of ['google','outlook','outlook-work']) {
+  const url = new URL(calendarLink(provider,a,prefs,custom,result,[{value:'Water',checked:true}],api));
+  const google = provider === 'google';
+  assert.equal(url.hostname, google ? 'calendar.google.com' : provider === 'outlook' ? 'outlook.live.com' : 'outlook.office.com');
+  if(google) { assert.equal(url.searchParams.get('dates'),'20261206T060000Z/20261206T110000Z'); assert.equal(url.searchParams.get('ctz'),'America/Phoenix'); }
+  else { assert.equal(url.searchParams.get('startdt'),'2026-12-06T06:00:00.000Z'); assert.equal(url.searchParams.get('enddt'),'2026-12-06T11:00:00.000Z'); }
+  const description = url.searchParams.get(google ? 'details' : 'body');
+  for(const value of [custom.meal,'Head home','[x] Water','google.com/maps/dir/']) assert.ok(description.includes(value),value);
+  assert.throws(()=>calendarLink(provider,a,prefs,{...custom,date:''},result,[],api),/Choose an outing date/);
+  assert.throws(()=>calendarLink(provider,a,prefs,custom,{...result,warning:'Too far'},[],api),/closer outing/);
+ }
+});
+test('provider buttons validate before opening and use latest edits',()=>{
+ const r=runtime();r.build();
+ for(const provider of ['google','outlook','outlook-work']) r.get('day-calendar-'+provider).click();
+ assert.equal(r.opened.length,0);
+ Object.entries(inputs).forEach(([key,value])=>r.get('day-'+key).value=value);
+ r.get('day-meal').value='My new lunch';
+ for(const provider of ['google','outlook','outlook-work']) r.get('day-calendar-'+provider).click();
+ assert.equal(r.opened.length,3);
+ assert.ok(new URL(r.opened[0][0]).searchParams.get('details').includes('My new lunch'));
+ assert.equal(r.opened[0][2],'noopener,noreferrer');
+ assert.match(r.get('day-status').textContent,/then save/);
 });
