@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const {model, planText} = require('../saturday-plan.js');
+const {model, planText, calendarFile} = require('../saturday-plan.js');
 const html = fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
 const source = fs.readFileSync(require('node:path').join(__dirname,'../saturday-plan.js'),'utf8');
 const finder = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)].find(m=>m[1].includes('const adventures ='))[1];
@@ -75,4 +75,25 @@ test('blocked storage and copying fail visibly without losing the plan',async()=
 test('invalid saved data cannot reopen a plan and canceled sharing is quiet',async()=>{
  const bad=runtime({version:1,prefs,inputs:{...inputs,hours:'bad'},name:a.name,checked:[false,false,false,false]});assert.equal(bad.get('saturday-plan').hidden,true);
  const r=runtime(null,false,{share:async()=>{const e=Error();e.name='AbortError';throw e;}});r.build();const before=r.get('day-status').textContent;await r.get('day-share').click();assert.equal(r.get('day-status').textContent,before);
+});
+
+test('calendar uses Arizona time, preserves the plan and folds UTF-8 lines',()=>{
+ const custom = {...inputs,depart:'23:00',meal:'Lunch, snacks; water\n' + '🌵'.repeat(50)};
+ const result = model(a,prefs,custom,api);
+ const ics = calendarFile(a,prefs,custom,result,[{value:'Water',checked:true}],api,new Date('2026-12-03T12:00:00Z'));
+ const unfolded = ics.replace(/\r\n /g,'');
+ assert.match(unfolded,/DTSTART:20261206T060000Z/);
+ assert.match(unfolded,/DTEND:20261206T110000Z/);
+ assert.match(unfolded,/TRIGGER:-PT1H/);
+ assert.ok(unfolded.includes('Lunch\\, snacks\\; water\\n'));
+ assert.ok(unfolded.includes('[x] Water'));
+ assert.ok(unfolded.includes('🌵'.repeat(50)));
+ for(const line of ics.split('\r\n')) assert.ok(Buffer.byteLength(line) <= 75);
+ assert.throws(()=>calendarFile(a,prefs,{...inputs,date:''},result,[],api),/Choose an outing date/);
+ assert.throws(()=>calendarFile(a,prefs,{...inputs,date:'2026-02-30'},result,[],api),/valid outing date/);
+ assert.throws(()=>calendarFile(a,prefs,inputs,{...result,warning:'Too far'},[],api),/closer outing/);
+});
+test('calendar button gives a useful message when no date is chosen',()=>{
+ const r=runtime(); r.build(); r.get('day-calendar').click();
+ assert.match(r.get('day-status').textContent,/Choose an outing date/);
 });
