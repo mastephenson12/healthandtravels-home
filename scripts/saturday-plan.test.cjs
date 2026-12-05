@@ -36,7 +36,7 @@ test('shared text contains the whole plan, preferences, packing and usable publi
  for(const value of ['2026-12-05','Elementary-age kids','Gluten-free','Packed lunch','Head home','[x] Water','13:00','https://healthandtravels.com/papago-park-with-kids','google.com/maps/dir/'])assert.ok(text.includes(value),value);
  assert.match(text,/not verified prices/);
 });
-function runtime(saved, blocked=false, navigator={}) {
+function runtime(saved, blocked=false, navigator={}, hash='') {
  class Element {
   constructor(id=''){this.id=id;this.value='';this.checked=false;this.hidden=true;this.children=[];this.listeners={};}
   addEventListener(type,fn){this.listeners[type]=fn;}
@@ -52,7 +52,7 @@ function runtime(saved, blocked=false, navigator={}) {
  const get = id => {if(!nodes.has(id))nodes.set(id,new Element(id));return nodes.get(id);};
  const storage = new Map(saved ? [['healthTravelsDayPlan.v1',JSON.stringify(saved)]] : []);
  const document = {getElementById:get,createElement:()=>new Element(),body:new Element()};
- const ctx = vm.createContext({window:{HTDayPlanner:{...api,validPreferences:p=>p?.origin==='phoenix'},matchMedia:()=>({matches:true}),print(){},open:(...args)=>opened.push(args)},document,currentShortlist:{preferences:prefs},localStorage:{getItem:k=>{if(blocked)throw Error();return storage.get(k)||null;},setItem:(k,v)=>{if(blocked)throw Error();storage.set(k,v);},removeItem:k=>storage.delete(k)},navigator,URL,URLSearchParams,Blob,setTimeout:()=>{}});
+ const ctx = vm.createContext({window:{location:{hash,pathname:'/',search:''},history:{replaceState(){}},HTDayPlanner:{...api,validPreferences:p=>p?.origin==='phoenix'},matchMedia:()=>({matches:true}),print(){},open:(...args)=>opened.push(args)},document,currentShortlist:{preferences:prefs},localStorage:{getItem:k=>{if(blocked)throw Error();return storage.get(k)||null;},setItem:(k,v)=>{if(blocked)throw Error();storage.set(k,v);},removeItem:k=>storage.delete(k)},navigator,URL,URLSearchParams,Blob,setTimeout:()=>{}});
  vm.runInContext(source,ctx);
  function build(){get('resultGrid').listeners.click({target:{closest:()=>({dataset:{dayPlan:'0'}})}});}
  return {get,pack,storage,build,opened};
@@ -125,4 +125,35 @@ test('provider buttons validate before opening and use latest edits',()=>{
  assert.ok(new URL(r.opened[0][0]).searchParams.get('details').includes('My new lunch'));
  assert.equal(r.opened[0][2],'noopener,noreferrer');
  assert.match(r.get('day-status').textContent,/then save/);
+});
+
+test('plan links reopen Unicode notes and checks without replacing the recipient save',async()=>{
+ let copied;
+ const sender=runtime(null,false,{clipboard:{writeText:async text=>{copied=text;}}});sender.build();
+ Object.entries({...inputs,meal:'Café 🌵 & snacks',backup:'<img src=x onerror=alert(1)>'}).forEach(([key,value])=>sender.get('day-'+key).value=value);
+ sender.pack[1].checked=true;await sender.get('day-link').click();
+ assert.equal(new URL(copied).origin,'https://healthandtravels.com');
+ const previous={version:1,name:a.name,prefs,inputs:{...inputs,meal:'My existing lunch'},checked:[false,false,false,false]};
+ const recipient=runtime(previous,true,{},new URL(copied).hash);
+ assert.equal(recipient.get('day-meal').value,'Café 🌵 & snacks');
+ assert.equal(recipient.get('day-backup').value,'<img src=x onerror=alert(1)>');
+ assert.equal(recipient.pack[1].checked,true);
+ assert.match(recipient.get('day-status').textContent,/shared day plan is open/);
+ assert.equal(JSON.parse(recipient.storage.get('healthTravelsDayPlan.v1')).inputs.meal,'My existing lunch');
+});
+test('malformed, oversized and unsupported shared links keep the saved plan',()=>{
+ const previous={version:1,name:a.name,prefs,inputs,checked:[false,false,false,false]};
+ for(const hash of ['#day-plan=%broken','#day-plan='+ 'x'.repeat(12001),'#day-plan='+encodeURIComponent(JSON.stringify({...previous,version:2}))]) {
+  const r=runtime(previous,false,{},hash);
+  assert.match(r.get('day-status').textContent,/incomplete or invalid/);
+  assert.equal(r.get('day-meal').value,inputs.meal);
+  assert.deepEqual(JSON.parse(r.storage.get('healthTravelsDayPlan.v1')),previous);
+ }
+});
+test('plan-link copy failure offers the same usable URL for manual copying',async()=>{
+ const r=runtime();r.build();await r.get('day-link').click();
+ assert.equal(r.get('day-copy-fallback').hidden,false);
+ const hash=new URL(r.get('day-copy-text').value).hash;
+ const recipient=runtime(null,false,{},hash);
+ assert.match(recipient.get('day-status').textContent,/shared day plan is open/);
 });
