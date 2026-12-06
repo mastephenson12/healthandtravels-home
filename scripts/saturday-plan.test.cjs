@@ -157,3 +157,34 @@ test('plan-link copy failure offers the same usable URL for manual copying',asyn
  const recipient=runtime(null,false,{},hash);
  assert.match(recipient.get('day-status').textContent,/shared day plan is open/);
 });
+
+test('native sharing sends a trip URL that opens a focused recipient view and calendar',async()=>{
+ let payload;
+ const sender=runtime(null,false,{share:async value=>{payload=value;}});sender.build();
+ Object.entries(inputs).forEach(([key,value])=>sender.get('day-'+key).value=value);
+ await sender.get('day-share').click();
+ assert.ok(payload.url.startsWith('https://healthandtravels.com/#day-plan='));
+ const previous={version:1,name:a.name,prefs,inputs:{...inputs,meal:'My own saved lunch'},checked:[false,false,false,false]};
+ const recipient=runtime(previous,false,{},new URL(payload.url).hash);
+ assert.equal(recipient.get('main-content').className,'shared-trip');
+ assert.equal(recipient.get('day-shared-welcome').hidden,false);
+ assert.equal(recipient.get('day-plan-form').hidden,true);
+ recipient.get('day-calendar-google').click();
+ const calendar=new URL(recipient.opened[0][0]);
+ assert.equal(calendar.searchParams.get('dates'),'20261205T150000Z/20261205T200000Z');
+ assert.ok(calendar.searchParams.get('details').includes('Packed lunch'));
+ assert.equal(JSON.parse(recipient.storage.get('healthTravelsDayPlan.v1')).inputs.meal,'My own saved lunch');
+ recipient.get('day-edit-shared').click();
+ assert.equal(recipient.get('day-plan-form').hidden,false);
+ assert.equal(recipient.get('day-shared-welcome').hidden,true);
+ assert.equal(recipient.get('main-content').className,'');
+ assert.match(recipient.get('day-status').textContent,/organizer’s plan is unchanged/);
+});
+test('unavailable sharing falls back to a usable trip link instead of plain itinerary text',async()=>{
+ const r=runtime(null,false,{share:async()=>{throw Error('Unavailable');}});r.build();
+ Object.entries(inputs).forEach(([key,value])=>r.get('day-'+key).value=value);
+ await r.get('day-share').click();
+ assert.equal(r.get('day-copy-fallback').hidden,false);
+ const recipient=runtime(null,false,{},new URL(r.get('day-copy-text').value).hash);
+ assert.equal(recipient.get('day-shared-welcome').hidden,false);
+});
