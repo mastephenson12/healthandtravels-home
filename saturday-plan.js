@@ -81,6 +81,19 @@
   const el = id => document.getElementById(id), panel = el('saturday-plan'), status = el('day-status');
   const fields = ['date','depart','hours','budget','fees','food','fuel','meal','backup'];
   let selected = null, prefs = null;
+  function sharedView(active) {
+    el('main-content').className = active ? 'shared-trip' : '';
+    el('day-shared-welcome').hidden = !active;
+    el('day-plan-form').hidden = active;
+    el('day-plan-title').textContent = active ? 'Your shared Arizona trip' : 'Your Saturday, sorted.';
+    el('day-calendar-title').textContent = 'Add to My Calendar';
+  }
+  el('day-edit-shared').addEventListener('click', () => {
+    sharedView(false);
+    try { window.history.replaceState(null, '', window.location.pathname + window.location.search + '#saturday-plan'); } catch (_) {}
+    status.textContent = 'You are editing your own copy. The organizer’s plan is unchanged. Save or share a new link after your edits.';
+    el('day-date').focus();
+  });
   const track = action => { if (typeof window.gtag === 'function') window.gtag('event', 'day_plan_' + action, {destination:selected?.name}); };
   const checks = () => [...el('day-pack').querySelectorAll('input')];
   const values = () => Object.fromEntries(fields.map(key => [key, el('day-' + key).value]));
@@ -115,7 +128,7 @@
     const button = event.target.closest('[data-day-plan]'); if (!button) return;
     const item = api.adventures[Number(button.dataset.dayPlan)]; if (!item || !currentShortlist) return;
     if (!api.rankAdventures(currentShortlist.preferences).includes(item)) return;
-    selected = item; prefs = {...currentShortlist.preferences};
+    sharedView(false); selected = item; prefs = {...currentShortlist.preferences};
     fields.forEach(key => { el('day-' + key).value = ''; });
     el('day-depart').value = '08:00'; el('day-hours').value = {short:'3',half:'5',full:'8',weekend:'8'}[prefs.time];
     checks().forEach(x => { x.checked = false; });
@@ -125,12 +138,21 @@
   el('day-plan-form').addEventListener('submit', event => { event.preventDefault(); if (render()) { status.textContent = 'Day plan updated. Save again to keep these changes on this device.'; track('updated'); } });
   el('day-plan-form').addEventListener('input', () => { status.textContent = 'You have changes. Update or save your plan before leaving.'; });
   const snapshot = () => ({version:1,name:selected.name,prefs,inputs:values(),checked:checks().map(x => x.checked)});
+  function shareLink() {
+    const link = 'https://healthandtravels.com/#day-plan=' + encodeURIComponent(JSON.stringify(snapshot()));
+    if (link.length > 12000) throw new Error('This plan is too long for a link. Use Copy Day Plan or Download Text Copy.');
+    return link;
+  }
+  function linkFallback(link) {
+    el('day-copy-fallback').hidden = false; el('day-copy-text').value = link; el('day-copy-text').focus(); el('day-copy-text').select();
+    status.textContent = 'Select and copy the plan link below. Friends can open the itinerary and add it to their calendars. Anyone with the link can read your notes.';
+  }
   el('day-link').addEventListener('click', async () => {
     if (!render()) return;
-    const link = 'https://healthandtravels.com/#day-plan=' + encodeURIComponent(JSON.stringify(snapshot()));
-    if (link.length > 12000) { status.textContent = 'This plan is too long for a link. Use Share Day Plan or Download Text Copy.'; return; }
+    let link;
+    try { link = shareLink(); } catch (error) { status.textContent = error.message; return; }
     try { await navigator.clipboard.writeText(link); status.textContent = 'Plan link copied. Send it to your group; anyone with the link can open these notes. Later edits need a new link.'; track('link_copied'); }
-    catch (_) { el('day-copy-fallback').hidden = false; el('day-copy-text').value = link; el('day-copy-text').focus(); el('day-copy-text').select(); status.textContent = 'Select and copy the plan link below. Anyone with it can open these notes.'; }
+    catch (_) { linkFallback(link); }
   });
   el('day-save').addEventListener('click', () => {
     if (!render()) return;
@@ -138,7 +160,16 @@
     catch (_) { status.textContent = 'This browser blocked saving. Download or copy your plan to keep it.'; }
   });
   el('day-copy').addEventListener('click', async () => { if (!render()) return; try { await navigator.clipboard.writeText(text()); status.textContent = 'Complete plan copied. Paste it into a message or note.'; track('copied'); } catch (_) { fallback('Automatic copying is unavailable.'); } });
-  el('day-share').addEventListener('click', async () => { if (!render()) return; try { if (!navigator.share) { el('day-copy').click(); return; } await navigator.share({title:'Our Arizona day plan',text:text()}); status.textContent = 'Plan shared.'; track('shared'); } catch (error) { if (error.name !== 'AbortError') fallback('Sharing is unavailable.'); } });
+  el('day-share').addEventListener('click', async () => {
+    if (!render()) return;
+    let link;
+    try { link = shareLink(); } catch (error) { status.textContent = error.message; return; }
+    try {
+      if (!navigator.share) { el('day-link').click(); return; }
+      await navigator.share({title:'Our Arizona day plan',text:'Join our Arizona trip! Open the itinerary and add it to your calendar.',url:link});
+      status.textContent = 'Trip link shared. Friends can review the itinerary and add it to their calendars.'; track('shared');
+    } catch (error) { if (error.name !== 'AbortError') linkFallback(link); }
+  });
   el('day-download').addEventListener('click', () => { if (!render()) return; try { const url = URL.createObjectURL(new Blob([text()],{type:'text/plain;charset=utf-8'})); const a = document.createElement('a'); a.href = url; a.download = 'arizona-day-plan.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url),60000); status.textContent = 'Text download requested. Check Downloads; if it did not appear, use Copy Day Plan or Print / Save PDF.'; track('download_requested'); } catch (_) { fallback('The download could not start.'); } });
   ['google','outlook','outlook-work'].forEach(provider => {
     el('day-calendar-' + provider).addEventListener('click', () => {
@@ -174,7 +205,7 @@
       if (item && api.rankAdventures(saved.prefs).includes(item)) {
         model(item,saved.prefs,saved.inputs,api); selected = item; prefs = saved.prefs;
         fields.forEach(key => { el('day-' + key).value = saved.inputs[key]; }); checks().forEach((x,i) => { x.checked = saved.checked[i]; }); panel.hidden = false; render(); status.textContent = shared ? 'A shared day plan is open. Review it, then Save on This Device to keep your own copy. Recheck current conditions before leaving.' : 'Your saved day plan is back. Recheck current access, prices and conditions before leaving.';
-        if (shared) { el('day-plan-title').focus({preventScroll:true}); panel.scrollIntoView({behavior:'auto'}); }
+        if (shared) { sharedView(true); status.textContent += ' Choose Add to My Calendar above; sign in to your calendar provider and save the event. Packing checks reflect the shared copy, so review them for yourself.'; el('day-plan-title').focus({preventScroll:true}); panel.scrollIntoView({behavior:'auto'}); }
         return true;
       }
     }
@@ -187,9 +218,7 @@
       if (hash.length > 12000) throw new Error('Link too long');
       imported = restore(JSON.parse(decodeURIComponent(hash.slice(10))), true);
     } catch (_) { /* Invalid links must not interrupt the finder or overwrite a saved plan. */ }
-    if (imported) {
-      try { window.history.replaceState(null, '', window.location.pathname + window.location.search + '#saturday-plan'); } catch (_) {}
-    }
+    // Keep valid shared data in the fragment so refreshing reopens the same trip.
   }
   if (!imported) {
     try { restore(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (_) {}

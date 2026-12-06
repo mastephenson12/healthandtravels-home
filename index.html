@@ -219,6 +219,12 @@
       <p class="eyebrow">Choose · Make it yours · Get out the door</p>
       <h2 id="day-plan-title" tabindex="-1">Your Saturday, sorted.</h2>
       <p id="day-plan-intro"></p>
+      <div id="day-shared-welcome" class="shared-welcome" hidden>
+        <p><strong>A friend shared this Arizona day trip with you.</strong> Review the itinerary, then choose your calendar below. No Health &amp; Travels account needed.</p>
+        <p>The schedule starts from the organizer’s selected area. Confirm your meeting point and your own travel time with them. If no date is set, ask them for an updated link or choose Customize My Copy to add one. This is a snapshot: later changes will not update this link or a saved calendar event.</p>
+        <button class="button button-secondary" id="day-edit-shared" type="button">Customize My Copy</button>
+        <a class="button button-secondary" href="/">Plan a Different Trip</a>
+      </div>
       <p class="small-note">A flexible day-trip draft from our outing catalog—not live availability or a reservation. Confirm your route, hours, fees and conditions. For a weekend, this plans one outing day.</p>
       <form id="day-plan-form">
         <div class="day-fields">
@@ -240,6 +246,16 @@
         </details>
         <button class="button button-primary" type="submit">Update My Day</button>
       </form>
+      <section class="day-calendar-panel" aria-labelledby="day-calendar-title">
+      <h3 id="day-calendar-title">Add to My Calendar</h3>
+      <div class="day-actions" role="group" aria-labelledby="day-calendar-title">
+        <button class="button button-secondary" id="day-calendar-google" type="button">Google Calendar</button>
+        <button class="button button-secondary" id="day-calendar-outlook" type="button">Outlook Personal</button>
+        <button class="button button-secondary" id="day-calendar-outlook-work" type="button">Outlook Work / School</button>
+        <button class="button button-secondary" id="day-calendar" type="button">Apple Calendar / Download</button>
+      </div>
+      <p class="small-note">Choose an outing date first. Google and Outlook open an event draft in a new tab; sign in, choose your calendar, review the reminder and save. Your plan details are sent to the provider you choose. Apple Calendar / Download saves a calendar file to open and confirm in a compatible app, with a one-hour reminder. Times are based on Arizona; your calendar may display your local time. Changes here do not update a saved calendar event.</p>
+      </section>
       <div id="day-plan-preview"></div>
       <fieldset id="day-pack"><legend>Ready to leave?</legend>
         <label><input type="checkbox" value="Check destination forecast, access, hours and fees"> Check destination forecast, access, hours and fees</label>
@@ -258,15 +274,7 @@
         <a class="button button-secondary" id="day-sage">Refine with Sage</a>
         <button class="button button-secondary" id="day-clear" type="button">Remove Saved Day Plan</button>
       </div>
-      <h3 id="day-calendar-title">Add your adventure to a calendar</h3>
-      <div class="day-actions" role="group" aria-labelledby="day-calendar-title">
-        <button class="button button-secondary" id="day-calendar-google" type="button">Google Calendar</button>
-        <button class="button button-secondary" id="day-calendar-outlook" type="button">Outlook Personal</button>
-        <button class="button button-secondary" id="day-calendar-outlook-work" type="button">Outlook Work / School</button>
-        <button class="button button-secondary" id="day-calendar" type="button">Apple Calendar / Download</button>
-      </div>
-      <p class="small-note">Choose an outing date first. Google and Outlook open an event draft in a new tab; sign in, choose your calendar, review the reminder and save. Your plan details are sent to the provider you choose. Apple Calendar / Download saves a calendar file to open and confirm in a compatible app, with a one-hour reminder. Times are based on Arizona; your calendar may display your local time. Changes here do not update a saved calendar event.</p>
-      <p class="small-note"> Save keeps this plan in this browser until you remove it or clear site data. Copy Plan Link lets someone open this complete plan on their phone without an account. The link includes your date, group preferences, food notes, budget, backup and packing checks; anyone with it can read them. Leave out sensitive information. Each link is a snapshot: edits need a new link. Opening a shared plan keeps your existing saved plan until you choose Save on This Device. Share and download send a text copy. Sage receives the finder choices in its link; your custom schedule, budget and notes stay here.</p>
+      <p class="small-note"> Save keeps this plan in this browser until you remove it or clear site data. Copy Plan Link lets someone open this complete plan on their phone without an account. The link includes your date, group preferences, food notes, budget, backup and packing checks; anyone with it can read them. Leave out sensitive information. Each link is a snapshot: edits need a new link. Opening a shared plan keeps your existing saved plan until you choose Save on This Device. Share Day Plan sends the itinerary link so friends can add it to their own calendar; download sends a text copy. Sage receives the finder choices in its link; your custom schedule, budget and notes stay here.</p>
       <p id="day-status" role="status" aria-live="polite"></p>
       <label id="day-copy-fallback" hidden>Copy your plan or link manually<textarea id="day-copy-text" readonly rows="10"></textarea></label>
     </section>
