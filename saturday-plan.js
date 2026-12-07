@@ -32,6 +32,15 @@
   function planText(a, prefs, inputs, result, checks, api) {
     return ['YOUR ARIZONA DAY PLAN',a.name + ' — ' + a.area,'Date: ' + (inputs.date || 'Not chosen'),'Starting area: ' + api.originLabels[prefs.origin],'Group: ' + result.group,result.needs.join(' · '),'Planning draft: confirm route, access, hours, fees and conditions before leaving.',result.warning,'',...result.schedule,'','FOOD: ' + result.meal,'BUDGET: ' + result.costText,'Costs are your estimates, not verified prices.','BACKUP: ' + result.backup,'','BEFORE YOU CHOOSE',...result.tradeoffs,'','PACK / CHECK',...checks.map(x => (x.checked ? '[x] ' : '[ ] ') + x.value),'','Directions (confirm the correct entrance): ' + result.directions,'Guide: https://healthandtravels.com' + result.guide,'Full packing list: https://healthandtravels.com/plan-and-pack#day-hike','Safety: https://healthandtravels.com/arizona-family-hiking-safety-guide','Backup ideas: https://healthandtravels.com/arizona-family-backup-plans'].filter(x => x !== false && x != null).join('\n');
   }
+  function tripLink(a, prefs, inputs, checks) {
+    const snapshot = {version:1,name:a.name,prefs,inputs,checked:checks.map(x => x.checked)};
+    const link = 'https://healthandtravels.com/#day-plan=' + encodeURIComponent(JSON.stringify(snapshot));
+    if (link.length > 12000) throw new Error('This plan is too long for a link. Use Copy Day Plan or Download Text Copy.');
+    return link;
+  }
+  function calendarDescription(a, prefs, inputs, result, checks, api) {
+    return 'Open this shared itinerary for directions, packing and calendar options:\n' + tripLink(a,prefs,inputs,checks) + '\n\nThis link is a snapshot; ask the organizer for a new link if plans change.\nTimes are based on Arizona (America/Phoenix). Recheck conditions before leaving.\n' + planText(a,prefs,inputs,result,checks,api);
+  }
   function calendarTimes(inputs, result) {
     if (result.warning) throw new Error('Increase your time or choose a closer outing before adding this plan to your calendar.');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(inputs.date)) throw new Error('Choose an outing date before adding your plan to your calendar.');
@@ -44,7 +53,7 @@
     const {start, end} = calendarTimes(inputs,result);
     const title = 'Arizona adventure: ' + a.name;
     const location = a.name + ', ' + a.area + ', Arizona';
-    const description = 'Times are based on Arizona (America/Phoenix). Recheck conditions before leaving.\n' + planText(a,prefs,inputs,result,checks,api);
+    const description = calendarDescription(a,prefs,inputs,result,checks,api);
     let url;
     if (provider === 'google') {
       url = new URL('https://calendar.google.com/calendar/render');
@@ -59,7 +68,7 @@
     const {start, end} = calendarTimes(inputs,result);
     const stamp = calendarStamp;
     const escape = value => String(value).replace(/\\/g, '\\\\').replace(/\r\n|\r|\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,');
-    const description = 'Times are based on Arizona (America/Phoenix). Recheck conditions before leaving.\n' + planText(a,prefs,inputs,result,checks,api);
+    const description = calendarDescription(a,prefs,inputs,result,checks,api);
     const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Health and Travels//Arizona Day Plan//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT',
       'UID:' + stamp(start) + '-' + encodeURIComponent(a.name) + '@healthandtravels.com','DTSTAMP:' + stamp(now),'DTSTART:' + stamp(start),'DTEND:' + stamp(end),
       'SUMMARY:' + escape('Arizona adventure: ' + a.name),'LOCATION:' + escape(a.name + ', ' + a.area + ', Arizona'),'DESCRIPTION:' + escape(description),
@@ -75,7 +84,7 @@
       return folded;
     }).join('\r\n') + '\r\n';
   }
-  if (typeof module === 'object' && module.exports) { module.exports = {model, planText, calendarFile, calendarLink, money, clock}; return; }
+  if (typeof module === 'object' && module.exports) { module.exports = {model, planText, calendarFile, calendarLink, tripLink, money, clock}; return; }
   const api = window.HTDayPlanner;
   if (!api) return;
   const el = id => document.getElementById(id), panel = el('saturday-plan'), status = el('day-status');
@@ -139,9 +148,7 @@
   el('day-plan-form').addEventListener('input', () => { status.textContent = 'You have changes. Update or save your plan before leaving.'; });
   const snapshot = () => ({version:1,name:selected.name,prefs,inputs:values(),checked:checks().map(x => x.checked)});
   function shareLink() {
-    const link = 'https://healthandtravels.com/#day-plan=' + encodeURIComponent(JSON.stringify(snapshot()));
-    if (link.length > 12000) throw new Error('This plan is too long for a link. Use Copy Day Plan or Download Text Copy.');
-    return link;
+    return tripLink(selected,prefs,values(),checks());
   }
   function linkFallback(link) {
     el('day-copy-fallback').hidden = false; el('day-copy-text').value = link; el('day-copy-text').focus(); el('day-copy-text').select();
