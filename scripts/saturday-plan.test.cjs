@@ -188,3 +188,26 @@ test('unavailable sharing falls back to a usable trip link instead of plain itin
  const recipient=runtime(null,false,{},new URL(r.get('day-copy-text').value).hash);
  assert.equal(recipient.get('day-shared-welcome').hidden,false);
 });
+
+test('every calendar format links back to a reopenable snapshot of the latest itinerary',()=>{
+ const r=runtime();r.build();
+ const latest={...inputs,meal:'Café & picnic 🌵',backup:'Rest in town'};
+ Object.entries(latest).forEach(([key,value])=>r.get('day-'+key).value=value);
+ r.pack[2].checked=true;
+ const result=model(a,prefs,latest,api);
+ const descriptions=['google','outlook','outlook-work'].map(provider=>{
+  const url=new URL(calendarLink(provider,a,prefs,latest,result,r.pack,api));
+  return url.searchParams.get(provider==='google'?'details':'body');
+ });
+ const ics=calendarFile(a,prefs,latest,result,r.pack,api).replace(/\r\n /g,'');
+ descriptions.push(ics.match(/DESCRIPTION:(.*)\r\nBEGIN:VALARM/)[1].replace(/\\n/g,'\n').replace(/\\([,;\\])/g,'$1'));
+ for(const description of descriptions) {
+  const link=description.match(/https:\/\/healthandtravels.com\/#day-plan=[^\s]+/)[0];
+  const reopened=runtime(null,false,{},new URL(link).hash);
+  assert.equal(reopened.get('day-meal').value,latest.meal);
+  assert.equal(reopened.get('day-backup').value,latest.backup);
+  assert.equal(reopened.pack[2].checked,true);
+  assert.equal(reopened.get('day-shared-welcome').hidden,false);
+  assert.match(description,/ask the organizer for a new link/);
+ }
+});
