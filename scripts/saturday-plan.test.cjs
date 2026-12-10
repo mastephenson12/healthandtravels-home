@@ -211,3 +211,35 @@ test('every calendar format links back to a reopenable snapshot of the latest it
   assert.match(description,/ask the organizer for a new link/);
  }
 });
+
+test('group meeting details survive sharing, saving, calendar export and email without changing travel times',()=>{
+ const r=runtime(); r.build();
+ Object.entries({...inputs,meeting:'Visitor center — north entrance',meetTime:'09:15',groupNote:'Reply with headcount & bring lunch'}).forEach(([key,value])=>r.get('day-'+key).value=value);
+ r.get('day-save').click();
+ const saved=JSON.parse(r.storage.get('healthTravelsDayPlan.v1'));
+ const {tripLink,emailLink}=require('../saturday-plan.js');
+ const link=tripLink(a,prefs,saved.inputs,r.pack);
+ const restored=runtime(null,false,{},new URL(link).hash);
+ assert.equal(restored.get('day-meeting').value,saved.inputs.meeting);
+ assert.equal(restored.get('day-meetTime').value,'09:15');
+ const result=model(a,prefs,saved.inputs,api);
+ const description=new URL(calendarLink('google',a,prefs,saved.inputs,result,[],api)).searchParams.get('details');
+ assert.match(description,/Visitor center — north entrance/);
+ assert.match(description,/09:15/);
+ assert.match(calendarFile(a,prefs,saved.inputs,result,[],api).replace(/\r\n /g,''),/Reply with headcount & bring lunch/);
+ assert.equal(new URL(calendarLink('google',a,prefs,saved.inputs,result,[],api)).searchParams.get('dates'),'20261205T150000Z/20261205T200000Z');
+ const email=new URL(emailLink(a,prefs,saved.inputs,r.pack));
+ assert.equal(email.pathname,'');
+ assert.ok(email.searchParams.get('body').includes(link));
+ assert.ok(email.searchParams.get('body').includes(saved.inputs.groupNote));
+ r.get('day-email').click();
+ assert.match(r.get('day-email').href,/^mailto:\?subject=/);
+});
+
+test('old saved plans remain usable and malformed meeting times are rejected',()=>{
+ const old={version:1,name:a.name,prefs,inputs,checked:[false,false,false,false]};
+ const r=runtime(old); assert.equal(r.get('day-meeting').value,'');
+ assert.equal(r.get('saturday-plan').hidden,false);
+ const invalid=runtime({...old,inputs:{...inputs,meetTime:'28:80'}});
+ assert.equal(invalid.get('saturday-plan').hidden,true);
+});
