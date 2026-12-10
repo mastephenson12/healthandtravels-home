@@ -233,6 +233,15 @@
           <div class="field"><label for="day-hours">Hours from leaving to getting home</label><input id="day-hours" type="number" min="1" max="16" step="0.5" value="5" required></div>
           <div class="field"><label for="day-budget">Group spending limit ($, optional)</label><input id="day-budget" type="number" min="0" max="100000" step="0.01" placeholder="75"></div>
         </div>
+        <details open><summary>Meet up with family and friends</summary>
+          <p>Choose a public meeting point and coordinate rides, headcount or shared costs. These details appear in your shared link, email and calendar event. Leave out private addresses and sensitive information.</p>
+          <div class="day-fields">
+            <div class="field"><label for="day-meeting">Meeting point (optional)</label><input id="day-meeting" maxlength="300" placeholder="Visitor center entrance or a checked trailhead"></div>
+            <div class="field"><label for="day-meetTime">Meet at (Arizona time, optional)</label><input id="day-meetTime" type="time"></div>
+          </div>
+          <div class="field"><label for="day-groupNote">Message for the group (optional)</label><input id="day-groupNote" maxlength="300" placeholder="Reply to confirm your spot, rides and what to bring"></div>
+          <p class="small-note">Meeting time is separate from leaving home. Set it after reviewing the schedule; it does not change the calendar event’s start time.</p>
+        </details>
         <details><summary>Food, costs and a backup</summary>
           <p>Blank costs mean unknown, not free. Enter your whole-group estimates after checking prices.</p>
           <div class="day-fields">
@@ -268,13 +277,14 @@
         <button class="button button-primary" id="day-save" type="button">Save on This Device</button>
         <button class="button button-secondary" id="day-link" type="button">Copy Plan Link</button>
         <button class="button button-secondary" id="day-share" type="button">Share Day Plan</button>
+        <a class="button button-secondary" id="day-email" href="mailto:">Email Trip to Friends</a>
         <button class="button button-secondary" id="day-download" type="button">Download Text Copy</button>
         <button class="button button-secondary" id="day-copy" type="button">Copy Day Plan</button>
         <button class="button button-secondary" id="day-print" type="button">Print / Save PDF</button>
         <a class="button button-secondary" id="day-sage">Refine with Sage</a>
         <button class="button button-secondary" id="day-clear" type="button">Remove Saved Day Plan</button>
       </div>
-      <p class="small-note"> Save keeps this plan in this browser until you remove it or clear site data. Copy Plan Link lets someone open this complete plan on their phone without an account. The link includes your date, group preferences, food notes, budget, backup and packing checks; anyone with it can read them. Leave out sensitive information. Each link is a snapshot: edits need a new link. Opening a shared plan keeps your existing saved plan until you choose Save on This Device. Share Day Plan sends the itinerary link so friends can add it to their own calendar; download sends a text copy. Sage receives the finder choices in its link; your custom schedule, budget and notes stay here.</p>
+      <p class="small-note"> Save keeps this plan in this browser until you remove it or clear site data. Copy Plan Link lets someone open this complete plan on their phone without an account. The link includes your date, group preferences, food notes, meeting details, group message, budget, backup and packing checks; anyone with it can read them. Leave out sensitive information. Each link is a snapshot: edits need a new link. Opening a shared plan keeps your existing saved plan until you choose Save on This Device. Email Trip to Friends opens your email app with a trip link and meeting details; add recipients and send there. Health &amp; Travels does not send the email or track replies. Share Day Plan sends the itinerary link so friends can add it to their own calendar; download sends a text copy. Sage receives the finder choices in its link; your custom schedule, budget and notes stay here.</p>
       <p id="day-status" role="status" aria-live="polite"></p>
       <label id="day-copy-fallback" hidden>Copy your plan or link manually<textarea id="day-copy-text" readonly rows="10"></textarea></label>
     </section>
