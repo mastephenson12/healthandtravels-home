@@ -242,6 +242,15 @@
           <div class="field"><label for="day-groupNote">Message for the group (optional)</label><input id="day-groupNote" maxlength="300" placeholder="Reply to confirm your spot, rides and what to bring"></div>
           <p class="small-note">Meeting time is separate from leaving home. Set it after reviewing the schedule; it does not change the calendar event’s start time.</p>
         </details>
+        <details open><summary>Hike · Camp · 4×4: attach your outdoor apps</summary>
+          <p>Keep your trail, campsite and driving route together in one trip. Paste links copied from the provider website or app. Each link goes into your shared itinerary, email and calendar description.</p>
+          <div class="field"><label for="day-hikeLink">Hiking route (optional)</label><input id="day-hikeLink" type="url" maxlength="2048" placeholder="https://www.alltrails.com/…" aria-describedby="outdoor-link-help"></div>
+          <div class="field"><label for="day-campLink">Campground (optional)</label><input id="day-campLink" type="url" maxlength="2048" placeholder="https://www.recreation.gov/camping/…" aria-describedby="outdoor-link-help"></div>
+          <div class="field"><label for="day-offroadLink">4×4 route (optional)</label><input id="day-offroadLink" type="url" maxlength="2048" placeholder="https://www.onxmaps.com/…" aria-describedby="outdoor-link-help"></div>
+          <p id="outdoor-link-help" class="small-note">Hiking: AllTrails, Strava or onX. Camping: Recreation.gov or The Dyrt. 4×4: onxmaps.com or webmap.onxmaps.com. Open short app links in a browser and copy the full address. Anyone with your trip link can see these links; use routes you intend to share.</p>
+          <p><a href="/trail-apps">Find hiking maps</a> · <a href="https://www.recreation.gov/" target="_blank" rel="noopener noreferrer">Find federal camping</a> · <a href="https://thedyrt.com/" target="_blank" rel="noopener noreferrer">Explore The Dyrt</a> · <a href="https://www.onxmaps.com/offroad/app" target="_blank" rel="noopener noreferrer">Explore onX Offroad</a></p>
+          <p class="small-note">These are links to your outdoor tools. Reservations, app accounts and offline maps stay with the provider. Adding a campground or driving route does not create an overnight itinerary or verify road access, closures or vehicle suitability.</p>
+        </details>
         <details><summary>Food, costs and a backup</summary>
           <p>Blank costs mean unknown, not free. Enter your whole-group estimates after checking prices.</p>
           <div class="day-fields">
@@ -284,7 +293,7 @@
         <a class="button button-secondary" id="day-sage">Refine with Sage</a>
         <button class="button button-secondary" id="day-clear" type="button">Remove Saved Day Plan</button>
       </div>
-      <p class="small-note"> Save keeps this plan in this browser until you remove it or clear site data. Copy Plan Link lets someone open this complete plan on their phone without an account. The link includes your date, group preferences, food notes, meeting details, group message, budget, backup and packing checks; anyone with it can read them. Leave out sensitive information. Each link is a snapshot: edits need a new link. Opening a shared plan keeps your existing saved plan until you choose Save on This Device. Email Trip to Friends opens your email app with a trip link and meeting details; add recipients and send there. Health &amp; Travels does not send the email or track replies. Share Day Plan sends the itinerary link so friends can add it to their own calendar; download sends a text copy. Sage receives the finder choices in its link; your custom schedule, budget and notes stay here.</p>
+      <p class="small-note"> Save keeps this plan in this browser until you remove it or clear site data. Copy Plan Link lets someone open this complete plan on their phone without an account. The link includes your date, group preferences, food notes, outdoor-app links, meeting details, group message, budget, backup and packing checks; anyone with it can read them. Leave out sensitive information. Each link is a snapshot: edits need a new link. Opening a shared plan keeps your existing saved plan until you choose Save on This Device. Email Trip to Friends opens your email app with a trip link and meeting details; add recipients and send there. Health &amp; Travels does not send the email or track replies. Share Day Plan sends the itinerary link so friends can add it to their own calendar; download sends a text copy. Sage receives the finder choices in its link; your custom schedule, budget and notes stay here.</p>
       <p id="day-status" role="status" aria-live="polite"></p>
       <label id="day-copy-fallback" hidden>Copy your plan or link manually<textarea id="day-copy-text" readonly rows="10"></textarea></label>
     </section>

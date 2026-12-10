@@ -29,19 +29,41 @@
     const needs = [prefs.shade && 'Prioritize shade',prefs.bathrooms && 'Bathrooms matter',prefs.easyWalking && 'Prefer easy walking',prefs.stroller && 'Step-free access matters',prefs.dietary && 'Food needs: ' + prefs.dietary].filter(Boolean);
     return {warning, costText, schedule, meal, backup, needs, group:groupLabels[prefs.group], tradeoffs:details.tradeoffs.concat(a.season), directions:'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(a.name + ', ' + a.area + ', Arizona'), guide:api.destinationGuides[a.name] || '/arizona'};
   }
+  const outdoorProviders = {
+    hikeLink: {label:'Hiking route', hosts:['alltrails.com','www.alltrails.com','strava.com','www.strava.com','onxmaps.com','www.onxmaps.com']},
+    campLink: {label:'Campground', hosts:['recreation.gov','www.recreation.gov','thedyrt.com','www.thedyrt.com']},
+    offroadLink: {label:'4×4 route', hosts:['onxmaps.com','www.onxmaps.com','webmap.onxmaps.com']}
+  };
+  function outdoorLinks(inputs) {
+    return Object.entries(outdoorProviders).flatMap(([key, provider]) => {
+      const value = inputs[key];
+      if (value === undefined || value === '') return [];
+      if (typeof value !== 'string' || value.length > 2048) throw new Error(provider.label + ': use a link under 2,048 characters.');
+      let url;
+      try { url = new URL(value.trim()); } catch (_) { throw new Error(provider.label + ': paste a complete https:// link.'); }
+      const hasCredentials = url.username.length + url.password.length > 0;
+      const supportedHost = provider.hosts.includes(url.hostname);
+      if (url.protocol !== 'https:' || hasCredentials || url.port || !supportedHost) {
+        throw new Error(provider.label + ': use an https:// link from ' + provider.hosts.filter(h => !h.startsWith('www.')).join(', ') + '.');
+      }
+      return [{label:provider.label, url:url.href}];
+    });
+  }
+  function outdoorText(inputs) { return outdoorLinks(inputs).map(item => item.label + ': ' + item.url); }
   function groupDetails(inputs) {
     return ['MEETING POINT: ' + (inputs.meeting || 'Confirm with the organizer'),
       'MEET AT: ' + (inputs.meetTime || 'Confirm with the organizer') + ' (Arizona time; separate from leave-home time)',
       'GROUP NOTES: ' + (inputs.groupNote || 'Confirm who is coming, rides and shared costs with the organizer')];
   }
   function emailLink(a, prefs, inputs, checks) {
-    const body = 'Join our Arizona adventure: ' + a.name + '\nDate: ' + (inputs.date || 'Please confirm') + '\n' + groupDetails(inputs).join('\n') + '\n\nOpen the full itinerary and add it to your calendar:\n' + tripLink(a,prefs,inputs,checks) + '\n\nReply to this email to coordinate. This is a snapshot; ask for a new link if plans change.';
+    const body = 'Join our Arizona adventure: ' + a.name + '\nDate: ' + (inputs.date || 'Please confirm') + '\n' + groupDetails(inputs).concat(outdoorText(inputs)).join('\n') + '\n\nOpen the full itinerary and add it to your calendar:\n' + tripLink(a,prefs,inputs,checks) + '\n\nReply to this email to coordinate. This is a snapshot; ask for a new link if plans change.';
     return 'mailto:?subject=' + encodeURIComponent('Arizona trip: ' + a.name) + '&body=' + encodeURIComponent(body);
   }
   function planText(a, prefs, inputs, result, checks, api) {
-    return ['YOUR ARIZONA DAY PLAN',a.name + ' — ' + a.area,'Date: ' + (inputs.date || 'Not chosen'),'Starting area: ' + api.originLabels[prefs.origin],'Group: ' + result.group,result.needs.join(' · '),'Planning draft: confirm route, access, hours, fees and conditions before leaving.',result.warning,'',...groupDetails(inputs),'',...result.schedule,'','FOOD: ' + result.meal,'BUDGET: ' + result.costText,'Costs are your estimates, not verified prices.','BACKUP: ' + result.backup,'','BEFORE YOU CHOOSE',...result.tradeoffs,'','PACK / CHECK',...checks.map(x => (x.checked ? '[x] ' : '[ ] ') + x.value),'','Directions (confirm the correct entrance): ' + result.directions,'Guide: https://healthandtravels.com' + result.guide,'Full packing list: https://healthandtravels.com/plan-and-pack#day-hike','Safety: https://healthandtravels.com/arizona-family-hiking-safety-guide','Backup ideas: https://healthandtravels.com/arizona-family-backup-plans'].filter(x => x !== false && x != null).join('\n');
+    return ['YOUR ARIZONA DAY PLAN',a.name + ' — ' + a.area,'Date: ' + (inputs.date || 'Not chosen'),'Starting area: ' + api.originLabels[prefs.origin],'Group: ' + result.group,result.needs.join(' · '),'Planning draft: confirm route, access, hours, fees and conditions before leaving.',result.warning,'',...groupDetails(inputs),'',...outdoorText(inputs),'',...result.schedule,'','FOOD: ' + result.meal,'BUDGET: ' + result.costText,'Costs are your estimates, not verified prices.','BACKUP: ' + result.backup,'','BEFORE YOU CHOOSE',...result.tradeoffs,'','PACK / CHECK',...checks.map(x => (x.checked ? '[x] ' : '[ ] ') + x.value),'','Directions (confirm the correct entrance): ' + result.directions,'Guide: https://healthandtravels.com' + result.guide,'Full packing list: https://healthandtravels.com/plan-and-pack#day-hike','Safety: https://healthandtravels.com/arizona-family-hiking-safety-guide','Backup ideas: https://healthandtravels.com/arizona-family-backup-plans'].filter(x => x !== false && x != null).join('\n');
   }
   function tripLink(a, prefs, inputs, checks) {
+    outdoorLinks(inputs);
     const snapshot = {version:1,name:a.name,prefs,inputs,checked:checks.map(x => x.checked)};
     const link = 'https://healthandtravels.com/#day-plan=' + encodeURIComponent(JSON.stringify(snapshot));
     if (link.length > 12000) throw new Error('This plan is too long for a link. Use Copy Day Plan or Download Text Copy.');
@@ -93,11 +115,11 @@
       return folded;
     }).join('\r\n') + '\r\n';
   }
-  if (typeof module === 'object' && module.exports) { module.exports = {model, planText, calendarFile, calendarLink, tripLink, emailLink, groupDetails, money, clock}; return; }
+  if (typeof module === 'object' && module.exports) { module.exports = {model, planText, calendarFile, calendarLink, tripLink, emailLink, groupDetails, outdoorLinks, money, clock}; return; }
   const api = window.HTDayPlanner;
   if (!api) return;
   const el = id => document.getElementById(id), panel = el('saturday-plan'), status = el('day-status');
-  const optionalFields = ['meeting','meetTime','groupNote'];
+  const optionalFields = ['meeting','meetTime','groupNote',...Object.keys(outdoorProviders)];
   const fields = ['date','depart','hours','budget','fees','food','fuel','meal','backup',...optionalFields];
   let selected = null, prefs = null;
   function sharedView(active) {
@@ -120,6 +142,8 @@
   function current() { return model(selected, prefs, values(), api); }
   function render() {
     if (!selected || !el('day-plan-form').reportValidity()) return false;
+    let attachments;
+    try { attachments = outdoorLinks(values()); } catch (error) { status.textContent = error.message; return false; }
     const result = current(), preview = el('day-plan-preview');
     preview.replaceChildren();
     el('day-plan-intro').textContent = selected.name + ' · ' + api.originLabels[prefs.origin] + ' · ' + result.group;
@@ -129,6 +153,12 @@
     node('h3', 'Meet your group', preview);
     groupDetails(values()).forEach(detail => node('p',detail,preview));
     node('p','The schedule below starts from the organizer’s area. Plan your own travel to the meeting point; meeting details do not change the schedule or calendar start time.',preview);
+    if (attachments.length) {
+      node('h3','Your outdoor apps',preview);
+      const appLinks = node('div','',preview); appLinks.className = 'day-links';
+      attachments.forEach(item => { const a = node('a','Open ' + item.label,appLinks); a.href = item.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; });
+      node('p','Links open the provider website; app opening depends on your device. Confirm route access, vehicle suitability and camping reservations with the provider. Download offline maps in your app before leaving service.',preview);
+    }
     node('h3', 'Your flexible schedule', preview);
     const list = node('ol', '', preview); result.schedule.forEach(text => node('li', text, list));
     node('h3', 'Food and spending', preview); node('p', result.meal, preview);
@@ -228,10 +258,10 @@
   el('finderForm').addEventListener('submit', () => { panel.hidden = true; selected = null; });
   el('clearShortlist').addEventListener('click', () => { panel.hidden = true; selected = null; });
   function restore(saved, shared = false) {
-    if (saved?.version === 1 && api.validPreferences(saved.prefs) && saved.inputs && fields.every(key => (optionalFields.includes(key) && saved.inputs[key] === undefined) || (typeof saved.inputs[key] === 'string' && saved.inputs[key].length <= 300)) && (!saved.inputs.meetTime || /^([01]\d|2[0-3]):[0-5]\d$/.test(saved.inputs.meetTime)) && Array.isArray(saved.checked) && saved.checked.length === checks().length && saved.checked.every(x => typeof x === 'boolean')) {
+    if (saved?.version === 1 && api.validPreferences(saved.prefs) && saved.inputs && fields.every(key => (optionalFields.includes(key) && saved.inputs[key] === undefined) || (typeof saved.inputs[key] === 'string' && saved.inputs[key].length <= (outdoorProviders[key] ? 2048 : 300))) && (!saved.inputs.meetTime || /^([01]\d|2[0-3]):[0-5]\d$/.test(saved.inputs.meetTime)) && Array.isArray(saved.checked) && saved.checked.length === checks().length && saved.checked.every(x => typeof x === 'boolean')) {
       const item = api.adventures.find(a => a.name === saved.name);
       if (item && api.rankAdventures(saved.prefs).includes(item)) {
-        model(item,saved.prefs,saved.inputs,api); selected = item; prefs = saved.prefs;
+        outdoorLinks(saved.inputs); model(item,saved.prefs,saved.inputs,api); selected = item; prefs = saved.prefs;
         fields.forEach(key => { el('day-' + key).value = saved.inputs[key] || '';  }); checks().forEach((x,i) => { x.checked = saved.checked[i]; }); panel.hidden = false; render(); status.textContent = shared ? 'A shared day plan is open. Review it, then Save on This Device to keep your own copy. Recheck current conditions before leaving.' : 'Your saved day plan is back. Recheck current access, prices and conditions before leaving.';
         if (shared) { sharedView(true); status.textContent += ' Choose Add to My Calendar above; sign in to your calendar provider and save the event. Packing checks reflect the shared copy, so review them for yourself.'; el('day-plan-title').focus({preventScroll:true}); panel.scrollIntoView({behavior:'auto'}); }
         return true;

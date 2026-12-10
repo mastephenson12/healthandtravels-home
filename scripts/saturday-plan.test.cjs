@@ -243,3 +243,37 @@ test('old saved plans remain usable and malformed meeting times are rejected',()
  const invalid=runtime({...old,inputs:{...inputs,meetTime:'28:80'}});
  assert.equal(invalid.get('saturday-plan').hidden,true);
 });
+
+test('outdoor links survive save, shared import, email and every calendar export',()=>{
+ const {tripLink,emailLink,outdoorLinks}=require('../saturday-plan.js');
+ const attached={...inputs,hikeLink:'https://www.alltrails.com/trail/us/arizona/example',campLink:'https://www.recreation.gov/camping/campgrounds/12345',offroadLink:'https://webmap.onxmaps.com/offroad/map?share=crew%26route'};
+ const r=runtime();r.build();
+ Object.entries(attached).forEach(([key,value])=>r.get('day-'+key).value=value);
+ r.get('day-save').click();
+ const saved=JSON.parse(r.storage.get('healthTravelsDayPlan.v1'));
+ const restored=runtime(null,false,{},new URL(tripLink(a,prefs,saved.inputs,r.pack)).hash);
+ for(const key of ['hikeLink','campLink','offroadLink'])assert.equal(restored.get('day-'+key).value,attached[key]);
+ const result=model(a,prefs,attached,api);
+ for(const item of outdoorLinks(attached)) {
+  assert.ok(planText(a,prefs,attached,result,[],api).includes(item.url));
+  assert.ok(new URL(emailLink(a,prefs,attached,[])).searchParams.get('body').includes(item.url));
+  for(const provider of ['google','outlook','outlook-work']) {
+   const url=new URL(calendarLink(provider,a,prefs,attached,result,[],api));
+   assert.ok((url.searchParams.get('details')||url.searchParams.get('body')).includes(item.url));
+  }
+  assert.ok(calendarFile(a,prefs,attached,result,[],api).replace(/\r\n /g,'').includes(item.url));
+ }
+});
+
+test('outdoor URLs reject unsafe hosts and protocols before saving or shared import',()=>{
+ const {outdoorLinks}=require('../saturday-plan.js');
+ for(const value of ['javascript:alert(1)','http://www.onxmaps.com/offroad','https://onxmaps.com.evil.test/','https://onxmaps.com@evil.test/','https://www.onxmaps.com:8443/','https://www.onxmaps.com/'+'x'.repeat(2048)])assert.throws(()=>outdoorLinks({offroadLink:value}));
+ assert.throws(()=>outdoorLinks({campLink:'https://www.strava.com/routes/123'}));
+ assert.deepEqual(outdoorLinks({}),[]);
+ const r=runtime();r.build();r.get('day-offroadLink').value='https://evil.test/';r.get('day-save').click();
+ assert.equal(r.storage.has('healthTravelsDayPlan.v1'),false);
+ assert.match(r.get('day-status').textContent,/4×4 route/);
+ const invalid={version:1,name:a.name,prefs,inputs:{...inputs,offroadLink:'https://evil.test/'},checked:[false,false,false,false]};
+ const restored=runtime(null,false,{},'#day-plan='+encodeURIComponent(JSON.stringify(invalid)));
+ assert.match(restored.get('day-status').textContent,/invalid/);
+});
