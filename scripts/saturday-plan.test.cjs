@@ -53,9 +53,16 @@ function runtime(saved, blocked=false, navigator={}, hash='') {
  const storage = new Map(saved ? [['healthTravelsDayPlan.v1',JSON.stringify(saved)]] : []);
  const document = {getElementById:get,createElement:()=>new Element(),body:new Element()};
  const ctx = vm.createContext({window:{location:{hash,pathname:'/',search:''},history:{replaceState(){}},HTDayPlanner:{...api,validPreferences:p=>p?.origin==='phoenix'},matchMedia:()=>({matches:true}),print(){},open:(...args)=>opened.push(args)},document,currentShortlist:{preferences:prefs},localStorage:{getItem:k=>{if(blocked)throw Error();return storage.get(k)||null;},setItem:(k,v)=>{if(blocked)throw Error();storage.set(k,v);},removeItem:k=>storage.delete(k)},navigator,URL,URLSearchParams,Blob,setTimeout:()=>{}});
+ const events = {};
+ ctx.window.addEventListener = (type, fn) => { events[type] = fn; };
+ function navigate(hash) {
+  const oldURL = 'https://healthandtravels.com/' + ctx.window.location.hash;
+  ctx.window.location.hash = hash;
+  events.hashchange({oldURL});
+ }
  vm.runInContext(source,ctx);
  function build(){get('resultGrid').listeners.click({target:{closest:()=>({dataset:{dayPlan:'0'}})}});}
- return {get,pack,storage,build,opened};
+ return {get,pack,storage,build,opened,navigate};
 }
 test('choose, edit, save and reload restores schedule, food, costs and packing',()=>{
  const r=runtime();r.build();assert.equal(r.get('saturday-plan').hidden,false);
@@ -276,4 +283,33 @@ test('outdoor URLs reject unsafe hosts and protocols before saving or shared imp
  const invalid={version:1,name:a.name,prefs,inputs:{...inputs,offroadLink:'https://evil.test/'},checked:[false,false,false,false]};
  const restored=runtime(null,false,{},'#day-plan='+encodeURIComponent(JSON.stringify(invalid)));
  assert.match(restored.get('day-status').textContent,/invalid/);
+});
+
+test('fresh and same-tab links use the incoming trip for Outlook and preserve the saved outing',()=>{
+ const saved={version:1,name:a.name,prefs,inputs:{...inputs,date:'2027-01-09',meeting:'Trailhead A'},checked:[true,false,false,false]};
+ const hash='#day-plan='+encodeURIComponent(JSON.stringify({...saved,inputs:{...saved.inputs,date:'2027-01-16',meeting:'Visitor Center B'}}));
+ for(const fresh of [true,false]){
+  const r=runtime(saved,false,{},fresh?hash:'');
+  if(!fresh) r.navigate(hash);
+  assert.equal(r.get('day-date').value,'2027-01-16');
+  assert.equal(r.get('day-meeting').value,'Visitor Center B');
+  r.get('day-calendar-outlook').click();
+  const params=new URL(r.opened[0][0]).searchParams;
+  assert.equal(params.get('startdt'),'2027-01-16T15:00:00.000Z');
+  assert.match(params.get('body'),/Visitor Center B/);
+  r.navigate('#day-plan=%broken');
+  r.get('day-calendar-outlook').click();
+  assert.equal(r.opened.length,1);
+  r.navigate('');
+  assert.equal(r.get('day-date').value,'2027-01-09');
+  assert.equal(r.get('day-meeting').value,'Trailhead A');
+  assert.deepEqual(JSON.parse(r.storage.get('healthTravelsDayPlan.v1')),saved);
+ }
+});
+
+test('shared view keeps the homepage hero containing the planner visible',()=>{
+ const css=fs.readFileSync(require('node:path').join(__dirname,'../saturday-plan.css'),'utf8').replace(/\s/g,'');
+ assert.ok(css.includes('#main-content.shared-trip>:not(.hero),'));
+ assert.ok(css.includes('#main-content.shared-trip>.hero>:not(#saturday-plan)'));
+ assert.ok(!css.includes('#main-content.shared-trip>:not(#saturday-plan)'));
 });
