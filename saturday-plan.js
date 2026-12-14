@@ -93,6 +93,11 @@
       url = new URL(provider === 'outlook' ? 'https://outlook.live.com/calendar/deeplink/compose' : 'https://outlook.office.com/calendar/deeplink/compose');
       url.search = new URLSearchParams({path:'/calendar/action/compose',rru:'addevent',allday:'false',subject:title,startdt:start.toISOString(),enddt:end.toISOString(),body:description,location}).toString();
     } else { throw new Error('Choose a supported calendar.'); }
+    // Leave room for Microsoft sign-in redirects, which encode the URL again.
+    // Never silently truncate notes or remove the shared itinerary.
+    if ((provider === 'outlook' || provider === 'outlook-work') && url.href.length > 1800) {
+      throw new Error('This trip is too detailed for the Outlook web link. Choose Apple Calendar / Download instead, then open the .ics file in Outlook and review it before saving. The file keeps your complete plan.');
+    }
     return url.href;
   }
   function calendarFile(a, prefs, inputs, result, checks, api, now = new Date()) {
@@ -180,7 +185,7 @@
     const button = event.target.closest('[data-day-plan]'); if (!button) return;
     const item = api.adventures[Number(button.dataset.dayPlan)]; if (!item || !currentShortlist) return;
     if (!api.rankAdventures(currentShortlist.preferences).includes(item)) return;
-    sharedView(false); selected = item; prefs = {...currentShortlist.preferences};
+    panel.className = 'day-plan'; sharedView(false); selected = item; prefs = {...currentShortlist.preferences};
     fields.forEach(key => { el('day-' + key).value = ''; });
     el('day-depart').value = '08:00'; el('day-hours').value = {short:'3',half:'5',full:'8',weekend:'8'}[prefs.time];
     checks().forEach(x => { x.checked = false; });
@@ -262,27 +267,38 @@
       const item = api.adventures.find(a => a.name === saved.name);
       if (item && api.rankAdventures(saved.prefs).includes(item)) {
         outdoorLinks(saved.inputs); model(item,saved.prefs,saved.inputs,api); selected = item; prefs = saved.prefs;
-        fields.forEach(key => { el('day-' + key).value = saved.inputs[key] || '';  }); checks().forEach((x,i) => { x.checked = saved.checked[i]; }); panel.hidden = false; render(); status.textContent = shared ? 'A shared day plan is open. Review it, then Save on This Device to keep your own copy. Recheck current conditions before leaving.' : 'Your saved day plan is back. Recheck current access, prices and conditions before leaving.';
+        fields.forEach(key => { el('day-' + key).value = saved.inputs[key] || '';  }); checks().forEach((x,i) => { x.checked = saved.checked[i]; }); panel.hidden = false; if (!render()) return false; status.textContent = shared ? 'A shared day plan is open. Review it, then Save on This Device to keep your own copy. Recheck current conditions before leaving.' : 'Your saved day plan is back. Recheck current access, prices and conditions before leaving.';
         if (shared) { sharedView(true); status.textContent += ' Choose Add to My Calendar above; sign in to your calendar provider and save the event. Packing checks reflect the shared copy, so review them for yourself.'; el('day-plan-title').focus({preventScroll:true}); panel.scrollIntoView({behavior:'auto'}); }
         return true;
       }
     }
     return false;
   }
-  let imported = false;
-  const hash = window.location?.hash || '';
-  if (hash.startsWith('#day-plan=')) {
-    try {
-      if (hash.length > 12000) throw new Error('Link too long');
-      imported = restore(JSON.parse(decodeURIComponent(hash.slice(10))), true);
-    } catch (_) { /* Invalid links must not interrupt the finder or overwrite a saved plan. */ }
-    // Keep valid shared data in the fragment so refreshing reopens the same trip.
-  }
-  if (!imported) {
+  function openLocation() {
+    const hash = window.location?.hash || '';
+    const shared = hash.startsWith('#day-plan=');
+    panel.className = 'day-plan';
+    el('day-copy-fallback').hidden = true;
+    if (shared) {
+      try {
+        if (hash.length <= 12000 && restore(JSON.parse(decodeURIComponent(hash.slice(10))), true)) return;
+      } catch (_) { /* Never use a different outing for a broken link. */ }
+    }
+    sharedView(false);
+    selected = null;
+    panel.hidden = true;
     try { restore(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (_) {}
-    if (hash.startsWith('#day-plan=')) {
+    if (shared) {
+      selected = null;
+      panel.className = 'day-plan invalid-trip';
       panel.hidden = false;
       status.textContent = 'This shared plan link is incomplete or invalid. Ask for a new link, or choose an outing above. Any saved plan on this device has been kept.';
+      panel.scrollIntoView({behavior:'auto'});
     }
   }
+  openLocation();
+  window.addEventListener('hashchange', event => {
+    const hash = window.location.hash;
+    if (hash.startsWith('#day-plan=') || new URL(event.oldURL).hash.startsWith('#day-plan=')) openLocation();
+  });
 }());

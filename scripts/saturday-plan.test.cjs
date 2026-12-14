@@ -53,9 +53,16 @@ function runtime(saved, blocked=false, navigator={}, hash='') {
  const storage = new Map(saved ? [['healthTravelsDayPlan.v1',JSON.stringify(saved)]] : []);
  const document = {getElementById:get,createElement:()=>new Element(),body:new Element()};
  const ctx = vm.createContext({window:{location:{hash,pathname:'/',search:''},history:{replaceState(){}},HTDayPlanner:{...api,validPreferences:p=>p?.origin==='phoenix'},matchMedia:()=>({matches:true}),print(){},open:(...args)=>opened.push(args)},document,currentShortlist:{preferences:prefs},localStorage:{getItem:k=>{if(blocked)throw Error();return storage.get(k)||null;},setItem:(k,v)=>{if(blocked)throw Error();storage.set(k,v);},removeItem:k=>storage.delete(k)},navigator,URL,URLSearchParams,Blob,setTimeout:()=>{}});
+ const events = {};
+ ctx.window.addEventListener = (type, fn) => { events[type] = fn; };
+ function navigate(hash) {
+  const oldURL = 'https://healthandtravels.com/' + ctx.window.location.hash;
+  ctx.window.location.hash = hash;
+  events.hashchange({oldURL});
+ }
  vm.runInContext(source,ctx);
  function build(){get('resultGrid').listeners.click({target:{closest:()=>({dataset:{dayPlan:'0'}})}});}
- return {get,pack,storage,build,opened};
+ return {get,pack,storage,build,opened,navigate};
 }
 test('choose, edit, save and reload restores schedule, food, costs and packing',()=>{
  const r=runtime();r.build();assert.equal(r.get('saturday-plan').hidden,false);
@@ -99,10 +106,10 @@ test('calendar button gives a useful message when no date is chosen',()=>{
  assert.match(r.get('day-status').textContent,/Choose an outing date/);
 });
 
-test('calendar choices preserve edited notes, exact UTC times and separate Outlook accounts',()=>{
+test('Google draft preserves edited notes and exact UTC times',()=>{
  const custom = {...inputs,depart:'23:00',meal:'Lunch & snacks; café 🌵\nBring water'};
  const result = model(a,prefs,custom,api);
- for(const provider of ['google','outlook','outlook-work']) {
+ for(const provider of ['google']) {
   const url = new URL(calendarLink(provider,a,prefs,custom,result,[{value:'Water',checked:true}],api));
   const google = provider === 'google';
   assert.equal(url.hostname, google ? 'calendar.google.com' : provider === 'outlook' ? 'outlook.live.com' : 'outlook.office.com');
@@ -116,12 +123,12 @@ test('calendar choices preserve edited notes, exact UTC times and separate Outlo
 });
 test('provider buttons validate before opening and use latest edits',()=>{
  const r=runtime();r.build();
- for(const provider of ['google','outlook','outlook-work']) r.get('day-calendar-'+provider).click();
+ for(const provider of ['google']) r.get('day-calendar-'+provider).click();
  assert.equal(r.opened.length,0);
  Object.entries(inputs).forEach(([key,value])=>r.get('day-'+key).value=value);
  r.get('day-meal').value='My new lunch';
- for(const provider of ['google','outlook','outlook-work']) r.get('day-calendar-'+provider).click();
- assert.equal(r.opened.length,3);
+ for(const provider of ['google']) r.get('day-calendar-'+provider).click();
+ assert.equal(r.opened.length,1);
  assert.ok(new URL(r.opened[0][0]).searchParams.get('details').includes('My new lunch'));
  assert.equal(r.opened[0][2],'noopener,noreferrer');
  assert.match(r.get('day-status').textContent,/then save/);
@@ -189,13 +196,13 @@ test('unavailable sharing falls back to a usable trip link instead of plain itin
  assert.equal(recipient.get('day-shared-welcome').hidden,false);
 });
 
-test('every calendar format links back to a reopenable snapshot of the latest itinerary',()=>{
+test('Google and ICS link back to a reopenable snapshot of the latest itinerary',()=>{
  const r=runtime();r.build();
  const latest={...inputs,meal:'Café & picnic 🌵',backup:'Rest in town'};
  Object.entries(latest).forEach(([key,value])=>r.get('day-'+key).value=value);
  r.pack[2].checked=true;
  const result=model(a,prefs,latest,api);
- const descriptions=['google','outlook','outlook-work'].map(provider=>{
+ const descriptions=['google'].map(provider=>{
   const url=new URL(calendarLink(provider,a,prefs,latest,result,r.pack,api));
   return url.searchParams.get(provider==='google'?'details':'body');
  });
@@ -244,7 +251,7 @@ test('old saved plans remain usable and malformed meeting times are rejected',()
  assert.equal(invalid.get('saturday-plan').hidden,true);
 });
 
-test('outdoor links survive save, shared import, email and every calendar export',()=>{
+test('outdoor links survive save, shared import, email, Google and ICS',()=>{
  const {tripLink,emailLink,outdoorLinks}=require('../saturday-plan.js');
  const attached={...inputs,hikeLink:'https://www.alltrails.com/trail/us/arizona/example',campLink:'https://www.recreation.gov/camping/campgrounds/12345',offroadLink:'https://webmap.onxmaps.com/offroad/map?share=crew%26route'};
  const r=runtime();r.build();
@@ -257,7 +264,7 @@ test('outdoor links survive save, shared import, email and every calendar export
  for(const item of outdoorLinks(attached)) {
   assert.ok(planText(a,prefs,attached,result,[],api).includes(item.url));
   assert.ok(new URL(emailLink(a,prefs,attached,[])).searchParams.get('body').includes(item.url));
-  for(const provider of ['google','outlook','outlook-work']) {
+  for(const provider of ['google']) {
    const url=new URL(calendarLink(provider,a,prefs,attached,result,[],api));
    assert.ok((url.searchParams.get('details')||url.searchParams.get('body')).includes(item.url));
   }
@@ -276,4 +283,48 @@ test('outdoor URLs reject unsafe hosts and protocols before saving or shared imp
  const invalid={version:1,name:a.name,prefs,inputs:{...inputs,offroadLink:'https://evil.test/'},checked:[false,false,false,false]};
  const restored=runtime(null,false,{},'#day-plan='+encodeURIComponent(JSON.stringify(invalid)));
  assert.match(restored.get('day-status').textContent,/invalid/);
+});
+
+test('fresh and same-tab links use the incoming trip for Google and preserve the saved outing',()=>{
+ const saved={version:1,name:a.name,prefs,inputs:{...inputs,date:'2027-01-09',meeting:'Trailhead A'},checked:[true,false,false,false]};
+ const hash='#day-plan='+encodeURIComponent(JSON.stringify({...saved,inputs:{...saved.inputs,date:'2027-01-16',meeting:'Visitor Center B'}}));
+ for(const fresh of [true,false]){
+  const r=runtime(saved,false,{},fresh?hash:'');
+  if(!fresh) r.navigate(hash);
+  assert.equal(r.get('day-date').value,'2027-01-16');
+  assert.equal(r.get('day-meeting').value,'Visitor Center B');
+  r.get('day-calendar-google').click();
+  const params=new URL(r.opened[0][0]).searchParams;
+  assert.equal(params.get('dates'),'20270116T150000Z/20270116T200000Z');
+  assert.match(params.get('details'),/Visitor Center B/);
+  r.navigate('#day-plan=%broken');
+  r.get('day-calendar-outlook').click();
+  assert.equal(r.opened.length,1);
+  r.navigate('');
+  assert.equal(r.get('day-date').value,'2027-01-09');
+  assert.equal(r.get('day-meeting').value,'Trailhead A');
+  assert.deepEqual(JSON.parse(r.storage.get('healthTravelsDayPlan.v1')),saved);
+ }
+});
+
+test('shared view keeps the homepage hero containing the planner visible',()=>{
+ const css=fs.readFileSync(require('node:path').join(__dirname,'../saturday-plan.css'),'utf8').replace(/\s/g,'');
+ assert.ok(css.includes('#main-content.shared-trip>:not(.hero),'));
+ assert.ok(css.includes('#main-content.shared-trip>.hero>:not(#saturday-plan)'));
+ assert.ok(!css.includes('#main-content.shared-trip>:not(#saturday-plan)'));
+});
+
+test('oversized Outlook handoffs stay on the planner and offer a complete ICS fallback',()=>{
+ const custom={...inputs,date:'2027-01-16',hours:'8',meeting:'Visitor Center B',groupNote:'Keep every note 🌵'};
+ const result=model(a,prefs,custom,api);
+ for(const provider of ['outlook','outlook-work']) {
+  assert.throws(()=>calendarLink(provider,a,prefs,custom,result,[],api),/Apple Calendar \/ Download/);
+ }
+ const r=runtime(); r.build();
+ Object.entries(custom).forEach(([key,value])=>r.get('day-'+key).value=value);
+ r.get('day-calendar-outlook').click();
+ assert.equal(r.opened.length,0);
+ assert.match(r.get('day-status').textContent,/complete plan/);
+ const ics=calendarFile(a,prefs,custom,result,[],api).replace(/\r\n /g,'');
+ for(const expected of ['Visitor Center B','Keep every note 🌵','DTSTART:20270116T150000Z','DTEND:20270116T230000Z','#day-plan=']) assert.ok(ics.includes(expected),expected);
 });
