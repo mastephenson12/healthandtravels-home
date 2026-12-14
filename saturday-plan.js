@@ -93,6 +93,11 @@
       url = new URL(provider === 'outlook' ? 'https://outlook.live.com/calendar/deeplink/compose' : 'https://outlook.office.com/calendar/deeplink/compose');
       url.search = new URLSearchParams({path:'/calendar/action/compose',rru:'addevent',allday:'false',subject:title,startdt:start.toISOString(),enddt:end.toISOString(),body:description,location}).toString();
     } else { throw new Error('Choose a supported calendar.'); }
+    // Leave room for Microsoft sign-in redirects, which encode the URL again.
+    // Never silently truncate notes or remove the shared itinerary.
+    if ((provider === 'outlook' || provider === 'outlook-work') && url.href.length > 1800) {
+      throw new Error('This trip is too detailed for the Outlook web link. Choose Apple Calendar / Download instead, then open the .ics file in Outlook and review it before saving. The file keeps your complete plan.');
+    }
     return url.href;
   }
   function calendarFile(a, prefs, inputs, result, checks, api, now = new Date()) {
