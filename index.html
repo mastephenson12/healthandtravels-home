@@ -22,7 +22,10 @@
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', 'G-DKH3PF8GEJ');
+    // Keep shared itinerary fragments and query parameters out of Analytics.
+    gtag('config', 'G-DKH3PF8GEJ', {
+      page_location: window.location.origin + window.location.pathname
+    });
   </script>
   <style>
     :root{--ink:#1F2937;--muted:#4b5563;--blue:#00695C;--blue-dark:#004D40;--teal:#00695C;--teal-soft:#eef8f5;--sand:#fbfaf7;--line:#e5e7eb;--white:#fff;--orange:#B85C38;--font-heading:'Bebas Neue','Helvetica Neue Condensed Black','HelveticaNeue-CondensedBlack','Arial Narrow',Impact,sans-serif;--font-body:'Lato',sans-serif;--font-button:'Inter',sans-serif}
