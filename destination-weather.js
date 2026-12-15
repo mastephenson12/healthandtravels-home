@@ -4,7 +4,7 @@
 const points={'Papago Park':[33.459,-111.949],'Estrella Mountain Regional Park':[33.294,-112.376],'Boyce Thompson Arboretum':[33.279,-111.159],'Tonto Natural Bridge State Park':[34.322,-111.453],'Woods Canyon Lake':[34.334,-110.944],'Bell Rock Pathway':[34.806,-111.766],'Jerome':[34.749,-112.113],'Out of Africa Wildlife Park':[34.57,-111.86],'Riparian Preserve at Water Ranch':[33.363,-111.735]};
 function azDate(value){const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/Phoenix',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value));return ['year','month','day'].map(k=>p.find(x=>x.type===k).value).join('-');}
 function periodsForDate(data,date,now=Date.now()){
- const updated=Date.parse(data?.properties?.updated);
+ const updated=Date.parse(data?.properties?.updateTime);
  if(!Number.isFinite(updated)||now-updated>12*3600000||updated>now+300000)throw Error('Forecast is unavailable or older than 12 hours.');
  const periods=data?.properties?.periods;
  if(!Array.isArray(periods))throw Error('Forecast response is incomplete.');
@@ -39,7 +39,7 @@ function mount(parent,name,date){
    try{const data=results[0].value;const periods=periodsForDate(data,date);
     if(!periods.length)lines.push('No hourly forecast returned for '+date+'. The date may be outside the available forecast window; check again closer to departure.');
     else{
-     lines.push('Forecast issued: '+stampFor(data.properties.updated)+'.');
+     lines.push('Forecast data updated: '+stampFor(data.properties.updateTime)+'.');
      const sample=periods.filter(p=>Number.isFinite(p.temperature)&&['F','C'].includes(p.temperatureUnit));
      if(!sample.length)throw Error('Temperature data unavailable.');
      const temps=sample.map(p=>p.temperatureUnit==='F'?(p.temperature-32)*5/9:p.temperature);
