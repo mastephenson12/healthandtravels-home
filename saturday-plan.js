@@ -96,7 +96,7 @@
     // Leave room for Microsoft sign-in redirects, which encode the URL again.
     // Never silently truncate notes or remove the shared itinerary.
     if ((provider === 'outlook' || provider === 'outlook-work') && url.href.length > 1800) {
-      throw new Error('This trip is too detailed for the Outlook web link. Choose Apple Calendar / Download instead, then open the .ics file in Outlook and review it before saving. The file keeps your complete plan.');
+      throw new Error('This trip is too detailed for the Outlook web link. Choose Download Calendar File (.ics) instead, then open the .ics file in Outlook and review it before saving. The file keeps your complete plan.');
     }
     return url.href;
   }
@@ -240,7 +240,7 @@
       try {
         const url = calendarLink(provider,selected,prefs,values(),current(),checks(),api);
         window.open(url,'_blank','noopener,noreferrer');
-        status.textContent = 'Calendar editor requested in a new tab. Sign in if needed, choose your calendar, review the time and reminder, then save. If it did not open, allow pop-ups or use Apple Calendar / Download.';
+        status.textContent = 'Calendar editor requested in a new tab. Sign in if needed, choose your calendar, review the time and reminder, then save. If it did not open, allow pop-ups or use Download Calendar File (.ics).';
         track('calendar_' + provider + '_opened');
       } catch (error) { status.textContent = error.message; }
     });
