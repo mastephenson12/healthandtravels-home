@@ -384,7 +384,8 @@
       {name:'Bell Rock Pathway',area:'Sedona',activities:['hiking','scenic'],groups:['kids','adults','mixed'],times:['half','full','weekend'],drive:120,difficulty:'Easy–moderate',bathrooms:'Trailhead area',shade:'Limited',kid:'Good',season:'Start early for heat and parking.',why:'Classic red-rock scenery with flexible distance options for families and mixed groups.'},
       {name:'Jerome',area:'Verde Valley',activities:['town','scenic'],groups:['kids','adults','mixed'],times:['full','weekend'],drive:120,difficulty:'Easy walking',bathrooms:'Yes',shade:'Varies',kid:'Good',season:'Check weather before mountain driving.',why:'Historic streets, views, food stops, and an easy pairing with other Verde Valley adventures.'},
       {name:'Out of Africa Wildlife Park',area:'Camp Verde',activities:['wildlife'],groups:['kids','adults','mixed'],times:['full'],drive:120,difficulty:'Easy walking',bathrooms:'Yes',shade:'Some',kid:'Very good',season:'Warm-weather sun protection matters.',why:'A full-day wildlife option when the group wants an adventure without a trail-centered day.'},
-      {name:'Riparian Preserve at Water Ranch',area:'Gilbert',activities:['wildlife','hiking'],groups:['kids','adults','mixed'],times:['short','half'],drive:60,difficulty:'Easy',bathrooms:'Nearby',shade:'Some',kid:'Very good',season:'Early morning is excellent for wildlife and warmer months.',why:'Easy paths and birding make this one of the simplest nature outings for families.'}
+      {name:'Riparian Preserve at Water Ranch',area:'Gilbert',activities:['wildlife','hiking'],groups:['kids','adults','mixed'],times:['short','half'],drive:60,difficulty:'Easy',bathrooms:'Nearby',shade:'Some',kid:'Very good',season:'Early morning is excellent for wildlife and warmer months.',why:'Easy paths and birding make this one of the simplest nature outings for families.'},
+      {name:'Fountain Park',area:'Fountain Hills',activities:['water','town'],groups:['kids','adults','mixed'],times:['half'],drive:60,difficulty:'Easy walking',bathrooms:'Yes',shade:'Limited',kid:'Very good',season:'Choose a cool part of the day. The fountain normally runs for 15 minutes on the hour from 9 am to 9 pm, but does not run in windy conditions. Check the town’s park page before leaving.',why:'Walk the paved lakeside path (about a mile) or turn back early and spend more time at the playground. Pack water for exposed stretches.',address:'12925 N Saguaro Blvd, Fountain Hills, AZ 85268',backup:'If the fountain is off, try a short lakeside walk and the playground instead. If heat or conditions make the walk uncomfortable, skip it.'}
     ];
 
 
@@ -456,7 +457,8 @@
         'Bell Rock Pathway':'bell-rock-pathway',
         'Jerome':'jerome',
         'Out of Africa Wildlife Park':'out-of-africa-wildlife-park',
-        'Riparian Preserve at Water Ranch':'riparian-preserve-at-water-ranch'
+        'Riparian Preserve at Water Ranch':'riparian-preserve-at-water-ranch',
+        'Fountain Park':'fountain-park-fountain-hills'
       };
       const lengths={short:'half-day',half:'half-day',full:'full-day',weekend:'weekend'};
       const activities={hiking:'hike',water:'relax',scenic:'explore',wildlife:'explore',town:'explore',cooler:'explore'};
@@ -489,7 +491,8 @@
       "Estrella Mountain Regional Park": "/estrella-mountain-regional-park-family-guide",
       "Tonto Natural Bridge State Park": "/tonto-natural-bridge-with-kids",
       "Woods Canyon Lake": "/woods-canyon-lake-with-kids",
-      "Bell Rock Pathway": "/sedona-with-kids-family-trip-guide"
+      "Bell Rock Pathway": "/sedona-with-kids-family-trip-guide",
+      "Fountain Park": "https://www.fountainhillsaz.gov/696/Fountain-Park"
 };
 
     function card(a,prefs,index,ranked=rankAdventures(prefs)){
@@ -503,7 +506,7 @@
           ${alternative?`<a class="compare-link" href="#${cardId(alternative)}" data-compare="${cardId(alternative)}">Want more shade? Compare ${alternative.name} →</a><p class="small-note">Same activity, within your drive and time limits. Continuous shade is not verified.</p>`:prefs.shade&&shadeLevel(a)===0?'<p class="small-note">No more-shaded option is in this shortlist. Try another activity or drive range above; we have kept your limits.</p>':''}
           <details class="route-details"><summary>Route and facility summary</summary><ul class="result-meta"><li>👨‍👩‍👧‍👦 <strong>Kids:</strong> ${a.kid}</li><li>🚻 <strong>Bathrooms:</strong> ${a.bathrooms}</li><li>🌳 <strong>Shade:</strong> ${a.shade}</li><li>🥾 <strong>Difficulty:</strong> ${a.difficulty}</li></ul></details>
           <div class="safety">${a.season}${a.conditionsUrl?` <a href="${a.conditionsUrl}" target="_blank" rel="noopener">Current park alert ↗</a>`:""}</div>
-          <div class="result-actions"><button class="button button-primary" type="button" data-day-plan="${adventures.indexOf(a)}">Build My Day Plan</button><a class="button button-secondary" href="${sageUrl(a,prefs)}" data-sage-match="${a.name}">Refine with Sage</a><a class="guide-link" href="${destinationGuides[a.name] || '/arizona'}">${destinationGuides[a.name] ? 'Read Family Guide' : 'Browse Guides'}</a></div>
+          <div class="result-actions"><button class="button button-primary" type="button" data-day-plan="${adventures.indexOf(a)}">Build My Day Plan</button><a class="button button-secondary" href="${sageUrl(a,prefs)}" data-sage-match="${a.name}">Refine with Sage</a><a class="guide-link" href="${destinationGuides[a.name] || '/arizona'}">${destinationGuides[a.name]?.startsWith('https://') ? 'Official Park Details' : destinationGuides[a.name] ? 'Read Family Guide' : 'Browse Guides'}</a></div>
         </div>
       </article>`;
     }
