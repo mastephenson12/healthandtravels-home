@@ -328,3 +328,19 @@ test('oversized Outlook handoffs stay on the planner and offer a complete ICS fa
  const ics=calendarFile(a,prefs,custom,result,[],api).replace(/\r\n /g,'');
  for(const expected of ['Visitor Center B','Keep every note 🌵','DTSTART:20270116T150000Z','DTEND:20270116T230000Z','#day-plan=']) assert.ok(ics.includes(expected),expected);
 });
+
+test('Fountain Park matches a half-day Phoenix lake outing and keeps the official park link in shared text',()=>{
+ const choices={...prefs,time:'half',activity:'water',drive:'60'};
+ const park=api.rankAdventures(choices).find(outing=>outing.name==='Fountain Park');
+ assert.ok(park);
+ assert.equal(api.rankAdventures({...choices,drive:'30'}).includes(park),false);
+ assert.equal(api.rankAdventures({...choices,origin:'tucson'}).includes(park),false);
+ const result=model(park,choices,{...inputs,hours:'4',backup:''},api);
+ assert.equal(result.warning,'');
+ assert.match(result.backup,/playground/);
+ assert.match(new URL(result.directions).searchParams.get('destination'),/12925 N Saguaro Blvd/);
+ const text=planText(park,choices,inputs,result,[],api);
+ assert.match(text,/Guide: https:\/\/www\.fountainhillsaz\.gov\/696\/Fountain-Park/);
+ assert.match(text,/windy conditions/);
+ assert.equal(new URL(api.sageUrl(park,choices)).searchParams.get('location'),'fountain-park-fountain-hills');
+});
