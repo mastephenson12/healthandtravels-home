@@ -15,7 +15,7 @@
     const costs = costKeys.map(key => money(inputs[key])), known = costs.filter(v => v !== null).reduce((a, b) => a + b, 0), budget = money(inputs.budget);
     const costText = (costs.every(v => v !== null) ? 'Your estimated total: $' : 'Known estimates so far: $') + known.toFixed(2) + '. ' + (costs.some(v => v === null) ? 'Some costs are unknown. ' : '') + (budget === null ? 'No spending limit entered.' : 'Family limit: $' + budget.toFixed(2) + '. ' + (known > budget ? 'Your entered costs exceed the limit by $' + (known - budget).toFixed(2) + '.' : costs.every(v => v !== null) ? '$' + (budget - known).toFixed(2) + ' remains in your estimate.' : 'Budget fit is not confirmed until all costs are entered.'));
     const meal = inputs.meal || 'Pack familiar food and water; confirm any restaurant before leaving.';
-    const backup = inputs.backup || 'If access, weather or energy is unsuitable, shorten the outing or head home. Pick and check any indoor alternative before leaving.';
+    const backup = inputs.backup || a.backup || 'If access, weather or energy is unsuitable, shorten the outing or head home. Pick and check any indoor alternative before leaving.';
     const schedule = warning ? [] : [
       clock(start) + ' — Leave home. Allow about ' + drive + ' minutes one way; use live directions for your actual starting point.',
       clock(start + drive) + ' — Arrive, park, check facilities and conditions. Allow 30 minutes to get settled.',
@@ -27,7 +27,7 @@
     const details = api.matchDetails(a, prefs);
     const groupLabels = {toddlers:'Toddlers / preschoolers',elementary:'Elementary-age kids',teens:'Tweens / teens',mixed:'Mixed ages',adults:'Adults only'};
     const needs = [prefs.shade && 'Prioritize shade',prefs.bathrooms && 'Bathrooms matter',prefs.easyWalking && 'Prefer easy walking',prefs.stroller && 'Step-free access matters',prefs.dietary && 'Food needs: ' + prefs.dietary].filter(Boolean);
-    return {warning, costText, schedule, meal, backup, needs, group:groupLabels[prefs.group], tradeoffs:details.tradeoffs.concat(a.season), directions:'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(a.name + ', ' + a.area + ', Arizona'), guide:api.destinationGuides[a.name] || '/arizona'};
+    return {warning, costText, schedule, meal, backup, needs, group:groupLabels[prefs.group], tradeoffs:details.tradeoffs.concat(a.season), directions:'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(a.address || a.name + ', ' + a.area + ', Arizona'), guide:api.destinationGuides[a.name] || '/arizona'};
   }
   const outdoorProviders = {
     hikeLink: {label:'Hiking route', hosts:['alltrails.com','www.alltrails.com','strava.com','www.strava.com','onxmaps.com','www.onxmaps.com']},
@@ -60,7 +60,7 @@
     return 'mailto:?subject=' + encodeURIComponent('Arizona trip: ' + a.name) + '&body=' + encodeURIComponent(body);
   }
   function planText(a, prefs, inputs, result, checks, api) {
-    return ['YOUR ARIZONA DAY PLAN',a.name + ' — ' + a.area,'Date: ' + (inputs.date || 'Not chosen'),'Starting area: ' + api.originLabels[prefs.origin],'Group: ' + result.group,result.needs.join(' · '),'Planning draft: confirm route, access, hours, fees and conditions before leaving.',result.warning,'',...groupDetails(inputs),'',...outdoorText(inputs),'',...result.schedule,'','FOOD: ' + result.meal,'BUDGET: ' + result.costText,'Costs are your estimates, not verified prices.','BACKUP: ' + result.backup,'','BEFORE YOU CHOOSE',...result.tradeoffs,'','PACK / CHECK',...checks.map(x => (x.checked ? '[x] ' : '[ ] ') + x.value),'','Directions (confirm the correct entrance): ' + result.directions,'Guide: https://healthandtravels.com' + result.guide,'Full packing list: https://healthandtravels.com/plan-and-pack#day-hike','Safety: https://healthandtravels.com/arizona-family-hiking-safety-guide','Backup ideas: https://healthandtravels.com/arizona-family-backup-plans'].filter(x => x !== false && x != null).join('\n');
+    return ['YOUR ARIZONA DAY PLAN',a.name + ' — ' + a.area,'Date: ' + (inputs.date || 'Not chosen'),'Starting area: ' + api.originLabels[prefs.origin],'Group: ' + result.group,result.needs.join(' · '),'Planning draft: confirm route, access, hours, fees and conditions before leaving.',result.warning,'',...groupDetails(inputs),'',...outdoorText(inputs),'',...result.schedule,'','FOOD: ' + result.meal,'BUDGET: ' + result.costText,'Costs are your estimates, not verified prices.','BACKUP: ' + result.backup,'','BEFORE YOU CHOOSE',...result.tradeoffs,'','PACK / CHECK',...checks.map(x => (x.checked ? '[x] ' : '[ ] ') + x.value),'','Directions (confirm the correct entrance): ' + result.directions,'Guide: ' + new URL(result.guide, 'https://healthandtravels.com').href,'Full packing list: https://healthandtravels.com/plan-and-pack#day-hike','Safety: https://healthandtravels.com/arizona-family-hiking-safety-guide','Backup ideas: https://healthandtravels.com/arizona-family-backup-plans'].filter(x => x !== false && x != null).join('\n');
   }
   function tripLink(a, prefs, inputs, checks) {
     outdoorLinks(inputs);
