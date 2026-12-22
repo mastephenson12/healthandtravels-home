@@ -212,6 +212,8 @@
           <ul class="pick-facts"><li><strong>Drive:</strong> About 45–75 minutes each way from Phoenix.</li><li><strong>Walking:</strong> Easy paved lakeside path; shorten the walk whenever you like.</li><li><strong>Restrooms:</strong> Listed at Fountain Park; confirm access.</li></ul>
           <p class="small-note">Best in cooler weather. Fountain displays depend on wind and operation; the splash pad is seasonal.</p>
           <a class="button button-secondary" href="https://newsletter.healthandtravels.com/p/fountain-hills-arizona-family-adventures">Read the Fountain Hills guide</a>
+          <a class="guide-link" href="#adventure-finder" id="fountain-plan-shortcut">Start a Fountain Park day plan from Phoenix</a>
+          <p class="small-note">Choose who’s coming, then select Show My Outings. You can change the suggested choices before continuing.</p>
         </div></article>
         <article class="guide-card"><div class="guide-card-body">
           <p class="eyebrow">Half-day adventure · allow 5–6 hours total</p>
@@ -583,6 +585,13 @@
       }
       return cleared;
     }
+    function applyFountainPick(doc){
+      // A deliberate shortcut, not a saved trip: keep group and comfort choices.
+      const suggested={origin:'phoenix',time:'half',drive:'60',activity:'water'};
+      Object.entries(suggested).forEach(([id,value])=>{doc.getElementById(id).value=value;});
+      doc.getElementById('group').focus({preventScroll:true});
+    }
+
     document.getElementById('finderForm').addEventListener('submit',function(e){
       e.preventDefault();
       const prefs=readPreferences();
@@ -707,6 +716,11 @@
       if(typeof gtag==='function') gtag('event','sage_cta_click',{source_page:'homepage',placement:'known_destination'});
     }));
     restoreShortlist();
+    document.getElementById('fountain-plan-shortcut').addEventListener('click',event=>{
+      event.preventDefault();
+      applyFountainPick(document);
+      document.getElementById('adventure-finder').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+    });
     window.HTDayPlanner = {adventures, rankAdventures, driveMinutes, sageUrl, matchDetails, originLabels, destinationGuides, validPreferences:prefs=>validSavedChoices({version:2,preferences:prefs,destinations:[]})};
 
     document.getElementById('emailShortlist').addEventListener('click',function(){

@@ -6,7 +6,7 @@ const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),
 const script=[...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)].find(m=>m[1].includes('const adventures ='))[1];
 const context=vm.createContext({URLSearchParams,Date});
 vm.runInContext(script.split("document.getElementById('finderForm').addEventListener")[0],context);
-const api=vm.runInContext('({adventures,rankAdventures,driveMinutes,sageUrl,card})',context);
+const api=vm.runInContext('({adventures,rankAdventures,driveMinutes,sageUrl,card,applyFountainPick})',context);
 const prefs={origin:'phoenix',group:'toddlers',time:'half',drive:'90',activity:'hiking',dietary:'Gluten-free',shade:true,bathrooms:false,stroller:true};
 
 test('every outing preserves the chosen place, origin, ages and independent needs without auto-building',()=>{
@@ -73,5 +73,20 @@ test('short visits never receive a full-day outing labeled as a shorter stop',()
 test('activity choices are not padded with unrelated outings',()=>{
  for(const activity of ['water','wildlife','town','cooler'])for(const time of ['short','half','full','weekend']){
   for(const a of api.rankAdventures({...prefs,activity,time,drive:'120'}))assert.ok(a.activities.includes(activity));
+ }
+});
+
+
+test('Fountain Park shortcut preselects four finder fields without replacing group or comfort choices',()=>{
+ const fields=Object.fromEntries(Object.entries({...prefs,origin:'tucson',time:'full',drive:'90',activity:'hiking'}).map(([id,value])=>[id,{value}]));
+ let focused=false;
+ fields.group.focus=()=>{focused=true};
+ api.applyFountainPick({getElementById:id=>fields[id]});
+ const choices=Object.fromEntries(Object.entries(fields).map(([id,field])=>[id,field.value]));
+ assert.equal(focused,true);
+ assert.deepEqual(choices,{...prefs,origin:'phoenix',time:'half',drive:'60',activity:'water'});
+ assert.match(html,/href="#adventure-finder" id="fountain-plan-shortcut"/);
+ for(const group of ['toddlers','elementary','teens','mixed','adults']){
+  assert.equal(api.rankAdventures({...choices,group})[0].name,'Fountain Park');
  }
 });
