@@ -318,7 +318,7 @@ test('oversized Outlook handoffs stay on the planner and offer a complete ICS fa
  const custom={...inputs,date:'2027-01-16',hours:'8',meeting:'Visitor Center B',groupNote:'Keep every note 🌵'};
  const result=model(a,prefs,custom,api);
  for(const provider of ['outlook','outlook-work']) {
-  assert.throws(()=>calendarLink(provider,a,prefs,custom,result,[],api),/Apple Calendar \/ Download/);
+  assert.throws(()=>calendarLink(provider,a,prefs,custom,result,[],api),/Download Calendar File \(\.ics\)/);
  }
  const r=runtime(); r.build();
  Object.entries(custom).forEach(([key,value])=>r.get('day-'+key).value=value);
