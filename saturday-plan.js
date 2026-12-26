@@ -164,6 +164,7 @@
       attachments.forEach(item => { const a = node('a','Open ' + item.label,appLinks); a.href = item.url; a.target = '_blank'; a.rel = 'noopener noreferrer'; });
       node('p','Links open the provider website; app opening depends on your device. Confirm route access, vehicle suitability and camping reservations with the provider. Download offline maps in your app before leaving service.',preview);
     }
+    if (window.HTWeather) window.HTWeather.mount(preview, selected.name, values().date);
     node('h3', 'Your flexible schedule', preview);
     const list = node('ol', '', preview); result.schedule.forEach(text => node('li', text, list));
     node('h3', 'Food and spending', preview); node('p', result.meal, preview);
