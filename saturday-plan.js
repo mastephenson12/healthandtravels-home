@@ -65,7 +65,7 @@
   function tripLink(a, prefs, inputs, checks) {
     outdoorLinks(inputs);
     const snapshot = {version:1,name:a.name,prefs,inputs,checked:checks.map(x => x.checked)};
-    const link = 'https://healthandtravels.com/#day-plan=' + encodeURIComponent(JSON.stringify(snapshot));
+    const link = 'https://healthandtravels.com/day-plan#day-plan=' + encodeURIComponent(JSON.stringify(snapshot));
     if (link.length > 12000) throw new Error('This plan is too long for a link. Use Copy Day Plan or Download Text Copy.');
     return link;
   }
@@ -122,7 +122,7 @@
   }
   if (typeof module === 'object' && module.exports) { module.exports = {model, planText, calendarFile, calendarLink, tripLink, emailLink, groupDetails, outdoorLinks, money, clock}; return; }
   const api = window.HTDayPlanner;
-  if (!api) return;
+  if (!api || !document.getElementById('saturday-plan')) return;
   const el = id => document.getElementById(id), panel = el('saturday-plan'), status = el('day-status');
   const optionalFields = ['meeting','meetTime','groupNote',...Object.keys(outdoorProviders)];
   const fields = ['date','depart','hours','budget','fees','food','fuel','meal','backup',...optionalFields];
@@ -131,7 +131,7 @@
     el('main-content').className = active ? 'shared-trip' : '';
     el('day-shared-welcome').hidden = !active;
     el('day-plan-form').hidden = active;
-    el('day-plan-title').textContent = active ? 'Your shared Arizona trip' : 'Your Saturday, sorted.';
+    el('day-plan-title').textContent = active ? 'Your shared Arizona trip' : 'Your Arizona day, sorted.';
     el('day-calendar-title').textContent = 'Add to My Calendar';
   }
   el('day-edit-shared').addEventListener('click', () => {
@@ -181,17 +181,19 @@
   }
   function text() { return planText(selected,prefs,values(),current(),checks(),api); }
   function fallback(message) { el('day-copy-fallback').hidden = false; el('day-copy-text').value = text(); el('day-copy-text').focus(); el('day-copy-text').select(); status.textContent = message + ' Your complete plan is shown below; select and copy it manually.'; }
-  el('resultGrid').addEventListener('click', event => {
-    const button = event.target.closest('[data-day-plan]'); if (!button) return;
-    const item = api.adventures[Number(button.dataset.dayPlan)]; if (!item || !currentShortlist) return;
-    if (!api.rankAdventures(currentShortlist.preferences).includes(item)) return;
-    panel.className = 'day-plan'; sharedView(false); selected = item; prefs = {...currentShortlist.preferences};
+  function buildDraft(draft) {
+    if (!draft || !api.validPreferences(draft.prefs)) return false;
+    const item = api.adventures.find(a => a.name === draft.name);
+    if (!item || !api.rankAdventures(draft.prefs).includes(item)) return false;
+    panel.className = 'day-plan'; sharedView(false); selected = item; prefs = {...draft.prefs};
     fields.forEach(key => { el('day-' + key).value = ''; });
     el('day-depart').value = '08:00'; el('day-hours').value = {short:'3',half:'5',full:'8',weekend:'8'}[prefs.time];
     checks().forEach(x => { x.checked = false; });
     panel.hidden = false; render(); status.textContent = 'Draft ready. Adjust the date, timing, food and costs, then save it.';
-    el('day-copy-fallback').hidden = true; el('day-plan-title').focus({preventScroll:true}); panel.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); track('built');
-  });
+    el('day-plan-empty').hidden = true;
+    el('day-copy-fallback').hidden = true; el('day-plan-title').focus({preventScroll:true}); track('built');
+    return true;
+  }
   el('day-plan-form').addEventListener('submit', event => { event.preventDefault(); if (render()) { status.textContent = 'Day plan updated. Save again to keep these changes on this device.'; track('updated'); } });
   el('day-plan-form').addEventListener('input', () => { status.textContent = 'You have changes. Update or save your plan before leaving.'; });
   const snapshot = () => ({version:1,name:selected.name,prefs,inputs:values(),checked:checks().map(x => x.checked)});
@@ -219,7 +221,9 @@
   });
   el('day-save').addEventListener('click', () => {
     if (!render()) return;
-    try { localStorage.setItem(KEY,JSON.stringify(snapshot())); status.textContent = 'Saved in this browser. Return to this homepage to reopen your day plan. Save again after edits.'; track('saved'); }
+    try { localStorage.setItem(KEY,JSON.stringify(snapshot()));
+      try { window.history.replaceState(null, '', window.location.pathname + window.location.search + '#saturday-plan'); } catch (_) {}
+      status.textContent = 'Saved in this browser. Return to the day planner to reopen your day plan. Save again after edits.'; track('saved'); }
     catch (_) { status.textContent = 'This browser blocked saving. Download or copy your plan to keep it.'; }
   });
   el('day-copy').addEventListener('click', async () => { if (!render()) return; try { await navigator.clipboard.writeText(text()); status.textContent = 'Complete plan copied. Paste it into a message or note.'; track('copied'); } catch (_) { fallback('Automatic copying is unavailable.'); } });
@@ -260,14 +264,12 @@
   el('day-sage').addEventListener('click', event => { if (!render()) event.preventDefault(); else track('sage_opened'); });
   checks().forEach(x => x.addEventListener('change', () => { status.textContent = 'Packing checks changed. Save again to keep them.'; }));
   el('day-clear').addEventListener('click', () => { try { localStorage.removeItem(KEY); status.textContent = 'Saved day plan removed from this browser. Your current draft is still open.'; } catch (_) { status.textContent = 'The browser could not remove the saved plan. Use browser site-data controls.'; } });
-  el('finderForm').addEventListener('submit', () => { panel.hidden = true; selected = null; });
-  el('clearShortlist').addEventListener('click', () => { panel.hidden = true; selected = null; });
   function restore(saved, shared = false) {
     if (saved?.version === 1 && api.validPreferences(saved.prefs) && saved.inputs && fields.every(key => (optionalFields.includes(key) && saved.inputs[key] === undefined) || (typeof saved.inputs[key] === 'string' && saved.inputs[key].length <= (outdoorProviders[key] ? 2048 : 300))) && (!saved.inputs.meetTime || /^([01]\d|2[0-3]):[0-5]\d$/.test(saved.inputs.meetTime)) && Array.isArray(saved.checked) && saved.checked.length === checks().length && saved.checked.every(x => typeof x === 'boolean')) {
       const item = api.adventures.find(a => a.name === saved.name);
       if (item && api.rankAdventures(saved.prefs).includes(item)) {
         outdoorLinks(saved.inputs); model(item,saved.prefs,saved.inputs,api); selected = item; prefs = saved.prefs;
-        fields.forEach(key => { el('day-' + key).value = saved.inputs[key] || '';  }); checks().forEach((x,i) => { x.checked = saved.checked[i]; }); panel.hidden = false; if (!render()) return false; status.textContent = shared ? 'A shared day plan is open. Review it, then Save on This Device to keep your own copy. Recheck current conditions before leaving.' : 'Your saved day plan is back. Recheck current access, prices and conditions before leaving.';
+        fields.forEach(key => { el('day-' + key).value = saved.inputs[key] || '';  }); checks().forEach((x,i) => { x.checked = saved.checked[i]; }); panel.hidden = false; if (!render()) return false; el('day-plan-empty').hidden = true; status.textContent = shared ? 'A shared day plan is open. Review it, then Save on This Device to keep your own copy. Recheck current conditions before leaving.' : 'Your saved day plan is back. Recheck current access, prices and conditions before leaving.';
         if (shared) { sharedView(true); status.textContent += ' Choose Add to My Calendar above; sign in to your calendar provider and save the event. Packing checks reflect the shared copy, so review them for yourself.'; el('day-plan-title').focus({preventScroll:true}); panel.scrollIntoView({behavior:'auto'}); }
         return true;
       }
@@ -279,6 +281,14 @@
     const shared = hash.startsWith('#day-plan=');
     panel.className = 'day-plan';
     el('day-copy-fallback').hidden = true;
+    el('day-plan-empty').hidden = false;
+    el('day-empty-status').textContent = '';
+    if (hash.startsWith('#draft=')) {
+      try { if (hash.length <= 12000 && buildDraft(JSON.parse(decodeURIComponent(hash.slice(7))))) return; } catch (_) {}
+      sharedView(false); selected = null; panel.hidden = true;
+      el('day-empty-status').textContent = 'This outing link is incomplete or no longer matches your choices. Choose an adventure again. Your saved plan has been kept.';
+      return;
+    }
     if (shared) {
       try {
         if (hash.length <= 12000 && restore(JSON.parse(decodeURIComponent(hash.slice(10))), true)) return;
@@ -290,15 +300,16 @@
     try { restore(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (_) {}
     if (shared) {
       selected = null;
+      el('day-plan-empty').hidden = false;
       panel.className = 'day-plan invalid-trip';
       panel.hidden = false;
-      status.textContent = 'This shared plan link is incomplete or invalid. Ask for a new link, or choose an outing above. Any saved plan on this device has been kept.';
+      status.textContent = 'This shared plan link is incomplete or invalid. Ask for a new link, or choose a different outing. Any saved plan on this device has been kept.';
       panel.scrollIntoView({behavior:'auto'});
     }
   }
   openLocation();
   window.addEventListener('hashchange', event => {
     const hash = window.location.hash;
-    if (hash.startsWith('#day-plan=') || new URL(event.oldURL).hash.startsWith('#day-plan=')) openLocation();
+    if (!hash || hash.startsWith('#draft=') || hash.startsWith('#day-plan=') || new URL(event.oldURL).hash.startsWith('#day-plan=')) openLocation();
   });
 }());

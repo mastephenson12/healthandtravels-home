@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Arizona Day Trips, Family Hikes &amp; Trip Planner | Health &amp; Travels</title>
   <meta name="description" content="Find Arizona day trips, family hikes and weekend ideas. Browse destination guides or compare outings by drive time, shade and group needs with our free planner.">
-  <link rel="stylesheet" href="/saturday-plan.css">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Arizona Day Trips, Family Hikes &amp; Trip Planner | Health &amp; Travels">
   <meta property="og:description" content="Explore Arizona with kids or friends: destination guides, hiking ideas and a free day-trip planner.">
@@ -181,12 +180,13 @@
       <div class="hero-layout">
         <div>
           <p class="eyebrow">Arizona made easier for families and friends</p>
-          <h1>Arizona adventures that fit your family’s real life.</h1>
-          <p class="hero-copy">Find where to go, what to expect, and how to plan a day everyone can enjoy. Practical Arizona guides for families and friends, with parking, bathrooms, shade and sensible backup ideas. Compare outings below, then build your free day plan.</p>
-          <div class="hero-actions"><a class="button button-primary" href="#adventure-finder">Plan My Arizona Adventure</a>
-            <a class="button button-secondary" href="https://newsletter.healthandtravels.com/subscribe?utm_source=healthandtravels&amp;utm_medium=cta&amp;utm_campaign=starter_pack&amp;utm_content=home_hero">Get the Free Starter Pack</a>
+          <h1>Your next Arizona adventure, without hours of planning.</h1>
+          <p class="hero-copy">Find an outing that fits your family or friends—with practical details about bathrooms, shade, walking and getting there.</p>
+          <div class="hero-actions"><a class="button button-primary" href="#adventure-finder">Find My Adventure</a>
+            <a class="button button-secondary" href="/arizona">Browse Arizona Guides</a>
           </div>
-          <p class="small-note">Get the free Arizona Family Adventure Starter Pack: 7 outing ideas and a printable packing checklist. Then get Arizona destinations and practical planning tips every Monday.</p>
+          <p class="small-note">Created by <a href="/about">Mark Stephenson, RN</a>, Arizona dad and outdoor explorer.</p>
+          <p id="saved-day-plan" hidden><a class="button button-secondary" href="/day-plan">Reopen My Saved Day Plan</a></p>
           <div class="quick-guides" aria-label="Start with a park guide"><p class="small-note"><strong>Prefer to explore a park first?</strong> Start with a guide featuring our original photos.</p><div class="hero-actions"><a class="button button-secondary" href="/papago-park-with-kids">Papago Park</a><a class="button button-secondary" href="/estrella-mountain-regional-park-family-guide">Estrella Mountain</a><a class="button button-secondary" href="/the-crack-wet-beaver-creek-hike">Wet Beaver Creek</a></div><p class="small-note">Wet Beaver Creek’s hike to The Crack is a rocky seven-mile round trip. Read the guide before choosing it for your group.</p></div>
           <p class="direct-plan">Already have a destination? <a href="https://sage.healthandtravels.com/trip-builder?source=health-travels-homepage&amp;utm_source=healthandtravels&amp;utm_medium=homepage_hero&amp;utm_campaign=direct_plan" data-sage-direct>Open Sage</a></p>
         </div>
@@ -258,7 +258,7 @@
             <div class="result-grid" id="resultGrid"></div><p id="empty-results-links" hidden><a href="/arizona">Browse Arizona guides</a> or <a data-sage-direct href="https://sage.healthandtravels.com/trip-builder?source=health-travels-homepage&amp;utm_source=healthandtravels&amp;utm_medium=empty_shortlist&amp;utm_campaign=homepage_match">choose a destination in Sage</a>.</p>
             <details class="save-plan"><summary>Keep this shortlist for later</summary>
               <div class="save-plan-grid">
-                <div><h3 id="save-plan-title">Keep your shortlist</h3><p>Save these ideas on your device or email the shortlist to yourself. You can save the complete day plan in Sage after choosing an outing.</p></div>
+                <div><h3 id="save-plan-title">Keep your shortlist</h3><p>Save these ideas on your device or email the shortlist to yourself. Choose an outing to build, save and share your complete day plan.</p></div>
                 <div class="save-plan-actions"><button class="button button-secondary" id="saveShortlist" type="button">Save My Shortlist</button><button class="button button-secondary" id="shareShortlist" type="button">Share My Shortlist</button><button class="button button-secondary" id="copyShortlist" type="button">Copy My Shortlist</button><a class="button button-secondary" id="emailShortlist" href="#">Email My Shortlist</a><a class="shortlist-extra" id="starterPackLink" href="https://newsletter.healthandtravels.com/subscribe?utm_source=healthandtravels&amp;utm_medium=adventure_finder&amp;utm_campaign=shortlist_save&amp;utm_content=starter_pack">Get the Free Starter Pack</a></div>
               </div>
               <p class="save-status" id="saveStatus" role="status" aria-live="polite"></p>
@@ -268,89 +268,6 @@
         </div>
       </div>
     </div>
-
-    <section id="saturday-plan" class="day-plan" hidden aria-labelledby="day-plan-title">
-      <p class="eyebrow">Choose · Make it yours · Get out the door</p>
-      <h2 id="day-plan-title" tabindex="-1">Your Saturday, sorted.</h2>
-      <p id="day-plan-intro"></p>
-      <div id="day-shared-welcome" class="shared-welcome" hidden>
-        <p><strong>A friend shared this Arizona day trip with you.</strong> Review the itinerary, then choose your calendar below. No Health &amp; Travels account needed.</p>
-        <p>The schedule starts from the organizer’s selected area. Confirm your meeting point and your own travel time with them. If no date is set, ask them for an updated link or choose Customize My Copy to add one. This is a snapshot: later changes will not update this link or a saved calendar event. Opening it keeps your saved plan. Choose Save on This Device only if you want this trip to replace the plan already saved in this browser.</p>
-        <button class="button button-secondary" id="day-edit-shared" type="button">Customize My Copy</button>
-        <a class="button button-secondary" href="/">Plan a Different Trip</a>
-      </div>
-      <p class="small-note">A flexible day-trip draft from our outing catalog—not live availability or a reservation. Confirm your route, hours, fees and conditions. For a weekend, this plans one outing day.</p>
-      <form id="day-plan-form">
-        <div class="day-fields">
-          <div class="field"><label for="day-date">Outing date</label><input id="day-date" type="date"></div>
-          <div class="field"><label for="day-depart">Leave home at</label><input id="day-depart" type="time" value="08:00" required></div>
-          <div class="field"><label for="day-hours">Hours from leaving to getting home</label><input id="day-hours" type="number" min="1" max="16" step="0.5" value="5" required></div>
-          <div class="field"><label for="day-budget">Group spending limit ($, optional)</label><input id="day-budget" type="number" min="0" max="100000" step="0.01" placeholder="75"></div>
-        </div>
-        <details open><summary>Meet up with family and friends</summary>
-          <p>Choose a public meeting point and coordinate rides, headcount or shared costs. These details appear in your shared link, email and calendar event. Leave out private addresses and sensitive information.</p>
-          <div class="day-fields">
-            <div class="field"><label for="day-meeting">Meeting point (optional)</label><input id="day-meeting" maxlength="300" placeholder="Visitor center entrance or a checked trailhead"></div>
-            <div class="field"><label for="day-meetTime">Meet at (Arizona time, optional)</label><input id="day-meetTime" type="time"></div>
-          </div>
-          <div class="field"><label for="day-groupNote">Message for the group (optional)</label><input id="day-groupNote" maxlength="300" placeholder="Reply to confirm your spot, rides and what to bring"></div>
-          <p class="small-note">Meeting time is separate from leaving home. Set it after reviewing the schedule; it does not change the calendar event’s start time.</p>
-        </details>
-        <details open><summary>Hike · Camp · 4×4: attach your outdoor apps</summary>
-          <p>Keep your trail, campsite and driving route together in one trip. Paste links copied from the provider website or app. Each link goes into your shared itinerary, email and calendar description.</p>
-          <div class="field"><label for="day-hikeLink">Hiking route (optional)</label><input id="day-hikeLink" type="url" maxlength="2048" placeholder="https://www.alltrails.com/…" aria-describedby="outdoor-link-help"></div>
-          <div class="field"><label for="day-campLink">Campground (optional)</label><input id="day-campLink" type="url" maxlength="2048" placeholder="https://www.recreation.gov/camping/…" aria-describedby="outdoor-link-help"></div>
-          <div class="field"><label for="day-offroadLink">4×4 route (optional)</label><input id="day-offroadLink" type="url" maxlength="2048" placeholder="https://www.onxmaps.com/…" aria-describedby="outdoor-link-help"></div>
-          <p id="outdoor-link-help" class="small-note">Hiking: AllTrails, Strava or onX. Camping: Recreation.gov or The Dyrt. 4×4: onxmaps.com or webmap.onxmaps.com. Open short app links in a browser and copy the full address. Anyone with your trip link can see these links; use routes you intend to share.</p>
-          <p><a href="/trail-apps">Find hiking maps</a> · <a href="https://www.recreation.gov/" target="_blank" rel="noopener noreferrer">Find federal camping</a> · <a href="https://thedyrt.com/" target="_blank" rel="noopener noreferrer">Explore The Dyrt</a> · <a href="https://www.onxmaps.com/offroad/app" target="_blank" rel="noopener noreferrer">Explore onX Offroad</a></p>
-          <p class="small-note">These are links to your outdoor tools. Reservations, app accounts and offline maps stay with the provider. Adding a campground or driving route does not create an overnight itinerary or verify road access, closures or vehicle suitability.</p>
-        </details>
-        <details><summary>Food, costs and a backup</summary>
-          <p>Blank costs mean unknown, not free. Enter your whole-group estimates after checking prices.</p>
-          <div class="day-fields">
-            <div class="field"><label for="day-fees">Entry and parking ($)</label><input id="day-fees" type="number" min="0" max="100000" step="0.01"></div>
-            <div class="field"><label for="day-food">Food ($)</label><input id="day-food" type="number" min="0" max="100000" step="0.01"></div>
-            <div class="field"><label for="day-fuel">Transport and extras ($)</label><input id="day-fuel" type="number" min="0" max="100000" step="0.01"></div>
-          </div>
-          <div class="field"><label for="day-meal">Food plan</label><input id="day-meal" maxlength="300" placeholder="Pack lunch, or add a restaurant you have checked"></div>
-          <div class="field"><label for="day-backup">Your backup plan</label><input id="day-backup" maxlength="300" placeholder="A shorter stop, checked indoor option, or head home"></div>
-          <p><a href="/arizona-family-food-stops-dietary-needs">Food-stop planning help</a> · <a href="/arizona-family-backup-plans">Browse backup ideas</a></p>
-        </details>
-        <button class="button button-primary" type="submit">Update My Day</button>
-      </form>
-      <section class="day-calendar-panel" aria-labelledby="day-calendar-title">
-      <h3 id="day-calendar-title">Add to My Calendar</h3>
-      <div class="day-actions" role="group" aria-labelledby="day-calendar-title">
-        <button class="button button-secondary" id="day-calendar-google" type="button">Google Calendar</button>
-        <button class="button button-secondary" id="day-calendar-outlook" type="button">Outlook Personal</button>
-        <button class="button button-secondary" id="day-calendar-outlook-work" type="button">Outlook Work / School</button>
-        <button class="button button-secondary" id="day-calendar" type="button">Download Calendar File (.ics)</button>
-      </div>
-      <p class="small-note">Choose an outing date first. Google and Outlook open an event draft in a new tab; sign in, choose your calendar, review the reminder and save. Your plan details are sent to the provider you choose. Download Calendar File (.ics) saves a file for Apple Calendar, Outlook or another compatible calendar app. Open or import the file, review the event and confirm it; the file includes a one-hour reminder. Times are based on Arizona; your calendar may display your local time. Changes here do not update a saved calendar event.</p>
-      </section>
-      <div id="day-plan-preview"></div>
-      <fieldset id="day-pack"><legend>Ready to leave?</legend>
-        <label><input type="checkbox" value="Check destination forecast, access, hours and fees"> Check destination forecast, access, hours and fees</label>
-        <label><input type="checkbox" value="Pack water, snacks, layers and personal essentials"> Pack water, snacks, layers and personal essentials</label>
-        <label><input type="checkbox" value="Save directions and tell someone the return plan"> Save directions and tell someone the return plan</label>
-        <label><input type="checkbox" value="Confirm bathrooms, food needs and the backup"> Confirm bathrooms, food needs and the backup</label>
-      </fieldset>
-      <p><a href="/plan-and-pack#day-hike">Open the complete packing checklist</a> · <a href="/arizona-family-hiking-safety-guide">Review trail safety</a></p>
-      <div class="day-actions">
-        <button class="button button-primary" id="day-save" type="button">Save on This Device</button>
-        <button class="button button-secondary" id="day-link" type="button">Copy Plan Link</button>
-        <button class="button button-secondary" id="day-share" type="button">Share Day Plan</button>
-        <a class="button button-secondary" id="day-email" href="mailto:">Email Trip to Friends</a>
-        <button class="button button-secondary" id="day-download" type="button">Download Text Copy</button>
-        <button class="button button-secondary" id="day-copy" type="button">Copy Day Plan</button>
-        <button class="button button-secondary" id="day-print" type="button">Print / Save PDF</button>
-        <a class="button button-secondary" id="day-sage">Refine with Sage</a>
-        <button class="button button-secondary" id="day-clear" type="button">Remove Saved Day Plan</button>
-      </div>
-      <p class="small-note"> Save keeps this plan in this browser until you remove it or clear site data. Copy Plan Link lets someone open this complete plan on their phone without an account. The link includes your date, group preferences, food notes, outdoor-app links, meeting details, group message, budget, backup and packing checks; anyone with it can read them. Leave out sensitive information. Each link is a snapshot: edits need a new link. Opening a shared plan keeps your existing saved plan until you choose Save on This Device. Email Trip to Friends opens your email app with a trip link and meeting details; add recipients and send there. Health &amp; Travels does not send the email or track replies. Share Day Plan sends the itinerary link so friends can add it to their own calendar; download sends a text copy. Sage receives the finder choices in its link; your custom schedule, budget and notes stay here.</p>
-      <p id="day-status" role="status" aria-live="polite"></p>
-      <label id="day-copy-fallback" hidden>Copy your plan or link manually<textarea id="day-copy-text" readonly rows="10"></textarea></label>
-    </section>
 
     <section class="featured-guides family-needs" aria-labelledby="family-needs-title">
       <div class="section-heading"><p class="eyebrow">Plan around your group</p><h2 id="family-needs-title">What would make the day easier?</h2><p>Start with the detail that matters most to your crew.</p></div>
@@ -422,176 +339,8 @@
 
   <footer>© Health &amp; Travels · <a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy-policy">Privacy</a> · <a href="/terms-of-use">Terms</a> · <a href="/affiliate-disclosure">Affiliate Disclosure</a> · <a href="/editorial-standards">Editorial Standards</a> · <a href="/arizona-family-hiking-safety-guide">Arizona Trail Safety</a></footer>
 
+  <script src="/adventure-finder-core.js"></script>
   <script>
-    const adventures = [
-      {name:'Papago Park',area:'Phoenix',activities:['hiking','scenic'],groups:['kids','adults','mixed'],times:['short','half'],drive:30,difficulty:'Easy–moderate',bathrooms:'Nearby',shade:'Limited',kid:'Good',season:'Best in cooler hours during hot months.',why:'Short trails, desert scenery, and an easy way to fit an outdoor stop into a busy day.'},
-      {name:'Estrella Mountain Regional Park',area:'Goodyear',activities:['hiking','scenic'],groups:['kids','adults','mixed'],times:['short','half'],drive:60,difficulty:'Easy–moderate',bathrooms:'Confirm current facilities',shade:'Limited',kid:'Check route and facilities',season:'Check the current park alert before choosing a route.',why:'A short cool-season desert outing. Playground and some ramadas remain closed in the county alert checked October 24, 2026.',conditionsUrl:'https://www.maricopacountyparks.net/estrella---temporary-playground-and-ramada-closures/'},
-      {name:'Boyce Thompson Arboretum',area:'Superior',activities:['hiking','scenic','cooler'],groups:['kids','adults','mixed'],times:['half','full'],drive:90,difficulty:'Easy–moderate',bathrooms:'Yes',shade:'Some',kid:'Very good',season:'Check seasonal hours and heat conditions.',why:'A family-friendly mix of walking paths, desert plants, shade pockets, and scenery.'},
-      {name:'Tonto Natural Bridge State Park',area:'Payson area',activities:['hiking','scenic','cooler'],groups:['kids','adults','mixed'],times:['full'],drive:120,difficulty:'Moderate',bathrooms:'Yes',shade:'Some',kid:'Good with supervision',season:'Trail conditions can change after storms.',why:'A dramatic natural bridge and cooler high-country setting that feels very different from Phoenix.'},
-      {name:'Woods Canyon Lake',area:'Mogollon Rim',activities:['water','cooler','scenic'],groups:['kids','adults','mixed'],times:['full','weekend'],drive:120,difficulty:'Easy–moderate',bathrooms:'Available seasonally',shade:'Good',kid:'Very good',season:'Mountain weather changes quickly; check road and seasonal access.',why:'Pines, lake views, picnic potential, and cooler temperatures make this a strong family escape.'},
-      {name:'Bell Rock Pathway',area:'Sedona',activities:['hiking','scenic'],groups:['kids','adults','mixed'],times:['half','full','weekend'],drive:120,difficulty:'Easy–moderate',bathrooms:'Trailhead area',shade:'Limited',kid:'Good',season:'Start early for heat and parking.',why:'Classic red-rock scenery with flexible distance options for families and mixed groups.'},
-      {name:'Jerome',area:'Verde Valley',activities:['town','scenic'],groups:['kids','adults','mixed'],times:['full','weekend'],drive:120,difficulty:'Easy walking',bathrooms:'Yes',shade:'Varies',kid:'Good',season:'Check weather before mountain driving.',why:'Historic streets, views, food stops, and an easy pairing with other Verde Valley adventures.'},
-      {name:'Out of Africa Wildlife Park',area:'Camp Verde',activities:['wildlife'],groups:['kids','adults','mixed'],times:['full'],drive:120,difficulty:'Easy walking',bathrooms:'Yes',shade:'Some',kid:'Very good',season:'Warm-weather sun protection matters.',why:'A full-day wildlife option when the group wants an adventure without a trail-centered day.'},
-      {name:'Riparian Preserve at Water Ranch',area:'Gilbert',activities:['wildlife','hiking'],groups:['kids','adults','mixed'],times:['short','half'],drive:60,difficulty:'Easy',bathrooms:'Nearby',shade:'Some',kid:'Very good',season:'Early morning is excellent for wildlife and warmer months.',why:'Easy paths and birding make this one of the simplest nature outings for families.'},
-      {name:'Fountain Park',area:'Fountain Hills',activities:['water','town'],groups:['kids','adults','mixed'],times:['half'],drive:60,difficulty:'Easy walking',bathrooms:'Yes',shade:'Limited',kid:'Very good',season:'Choose a cool part of the day. The fountain normally runs for 15 minutes on the hour from 9 am to 9 pm, but does not run in windy conditions. Check the town’s park page before leaving.',why:'Walk the paved lakeside path (about a mile) or turn back early and spend more time at the playground. Pack water for exposed stretches.',address:'12925 N Saguaro Blvd, Fountain Hills, AZ 85268',backup:'If the fountain is off, try a short lakeside walk and the playground instead. If heat or conditions make the walk uncomfortable, skip it.'}
-    ];
-
-
-    const originLabels={phoenix:'Phoenix metro',tucson:'Tucson',flagstaff:'Flagstaff / Northern Arizona',sedona:'Sedona / Verde Valley',prescott:'Prescott'};
-    // Same broad area estimates as Sage tripOrigins.ts. Unknown routes stay unknown.
-    const originDrives={"tucson":{"Papago Park":115,"Estrella Mountain Regional Park":125,"Boyce Thompson Arboretum":85,"Tonto Natural Bridge State Park":200,"Bell Rock Pathway":220},"flagstaff":{"Papago Park":145,"Estrella Mountain Regional Park":170,"Boyce Thompson Arboretum":180,"Tonto Natural Bridge State Park":110,"Bell Rock Pathway":50},"sedona":{"Papago Park":120,"Estrella Mountain Regional Park":145,"Boyce Thompson Arboretum":155,"Tonto Natural Bridge State Park":90,"Bell Rock Pathway":15},"prescott":{"Papago Park":105,"Estrella Mountain Regional Park":110,"Boyce Thompson Arboretum":145,"Tonto Natural Bridge State Park":90,"Bell Rock Pathway":80}};
-    function driveMinutes(adventure,origin){return origin==='phoenix'?adventure.drive:originDrives[origin]?.[adventure.name]??null;}
-    const timeOrder={short:0,half:1,full:2,weekend:3};
-    function minimumTime(adventure){return Math.min(...adventure.times.map(time=>timeOrder[time]));}
-    function timeFit(adventure,time){
-      if(adventure.times.includes(time)) return 'Fits your time choice';
-      return minimumTime(adventure)>timeOrder[time]?'Needs more time than you selected':'Shorter stop; plan the rest of your day separately';
-    }
-    function rankAdventures(prefs){
-      return adventures.filter(a=>{const drive=driveMinutes(a,prefs.origin);return drive!==null&&drive<=Number(prefs.drive)&&minimumTime(a)<=timeOrder[prefs.time]&&a.activities.includes(prefs.activity);})
-        .sort((a,b)=>scoreAdventure(b,prefs)-scoreAdventure(a,prefs)).slice(0,3);
-    }
-    function readPreferences(){
-      const prefs=Object.fromEntries(['origin','group','time','drive','activity','dietary'].map(id=>[id,document.getElementById(id).value]));
-      ['shade','bathrooms','stroller'].forEach(id=>{prefs[id]=document.getElementById(id).checked;});
-      prefs.easyWalking=document.getElementById('easyWalking').checked;
-      return prefs;
-    }
-
-    const activityLabels={hiking:'Hiking',water:'Water and lake scenery',scenic:'Scenic views',wildlife:'Wildlife',town:'Town exploring',cooler:'Cooler-weather setting'};
-    function shadeLevel(a){return a.shade==='Good'?2:a.shade==='Some'?1:0;}
-    function isEasyWalk(a){return ['Easy','Easy walking'].includes(a.difficulty);}
-    function matchDetails(a,prefs){
-      const reasons=[activityLabels[prefs.activity],driveMinutes(a,prefs.origin)+' min estimated one way from '+originLabels[prefs.origin],timeFit(a,prefs.time)];
-      const tradeoffs=[];
-      if(prefs.shade) tradeoffs.push(shadeLevel(a)===0?'Shade is limited or variable. Choose another outing if continuous shade is essential.':a.shade==='Some'?'Some shade is listed; expect exposed stretches and confirm the route.':'Shade is listed, but continuous shade is not verified. Check your route and weather.');
-      if(prefs.bathrooms) tradeoffs.push(a.bathrooms==='Yes'?'Bathrooms are listed; confirm opening hours and access before leaving.':'Bathrooms: '+a.bathrooms+'. Confirm an open restroom before choosing this outing.');
-      if(prefs.easyWalking){
-        if(isEasyWalk(a)) reasons.push('Easy walking listed. Check the specific route.');
-        else tradeoffs.push('Some routes may be more demanding. Check distance, grade and footing before choosing a short walk.');
-      }
-      if(prefs.stroller) tradeoffs.push('Step-free access is not verified here; confirm the specific route before planning.');
-      if(prefs.group==='toddlers' && /moderate/i.test(a.difficulty)) tradeoffs.push('Toddlers: check footing and choose a short turnaround. Route suitability is not verified.');
-      if(!a.times.includes(prefs.time)) tradeoffs.push(timeFit(a,prefs.time)+'.');
-      return {reasons,tradeoffs};
-    }
-    function shadeAlternative(a,prefs,ranked){
-      if(!prefs.shade||shadeLevel(a)>0)return null;
-      return ranked.find(other=>other!==a&&shadeLevel(other)>shadeLevel(a))||null;
-    }
-    function cardId(a){return 'outing-'+adventures.indexOf(a);}
-
-    function scoreAdventure(a, prefs){
-      let score=0;
-      if(a.activities.includes(prefs.activity)) score+=6;
-      if(a.groups.includes(prefs.group==='adults'?'adults':'kids')) score+=3;
-      if(a.times.includes(prefs.time)) score+=3;
-      const selectedDrive=Number(prefs.drive);
-      if(driveMinutes(a,prefs.origin)<=selectedDrive) score+=4;
-      if(prefs.group!=='adults' && /Very good|Good/.test(a.kid)) score+=2;
-      if(prefs.easyWalking && isEasyWalk(a)) score+=6;
-      if(prefs.shade) score+=shadeLevel(a)*3;
-      if(prefs.bathrooms && a.bathrooms==='Yes') score+=2;
-      return score;
-    }
-
-    function sageUrl(a,prefs){
-      const locations={
-        'Papago Park':'papago-park',
-        'Estrella Mountain Regional Park':'estrella-mountain-regional-park',
-        'Boyce Thompson Arboretum':'boyce-thompson-arboretum',
-        'Tonto Natural Bridge State Park':'tonto-natural-bridge-state-park',
-        'Woods Canyon Lake':'woods-canyon-lake',
-        'Bell Rock Pathway':'bell-rock-pathway',
-        'Jerome':'jerome',
-        'Out of Africa Wildlife Park':'out-of-africa-wildlife-park',
-        'Riparian Preserve at Water Ranch':'riparian-preserve-at-water-ranch',
-        'Fountain Park':'fountain-park-fountain-hills'
-      };
-      const lengths={short:'half-day',half:'half-day',full:'full-day',weekend:'weekend'};
-      const activities={hiking:'hike',water:'relax',scenic:'explore',wildlife:'explore',town:'explore',cooler:'explore'};
-      const month=new Date().getMonth();
-      const season=month>=2&&month<=4?'spring':month>=5&&month<=8?'summer':month>=9&&month<=10?'fall':'winter';
-      const q=new URLSearchParams({
-        location:locations[a.name]||'arizona',
-        origin:prefs.origin,
-        kids:prefs.group==='adults'?'no':'yes',
-        activity:activities[prefs.activity]||'explore',
-        length:lengths[prefs.time]||'full-day',
-        season,
-        ages:prefs.group==='adults'?'mixed':prefs.group,
-        shade:String(prefs.shade),
-        bathrooms:String(prefs.bathrooms),
-        stroller:String(prefs.stroller),
-        drive:prefs.drive,
-        source:'health-travels-matcher',
-        utm_source:'healthandtravels',
-        utm_medium:'adventure_finder',
-        utm_campaign:'homepage_match'
-      });
-      if(prefs.easyWalking) q.set('easyWalking','true');
-      if(prefs.dietary) q.set('needs',prefs.dietary);
-      return 'https://sage.healthandtravels.com/trip-builder?'+q.toString();
-    }
-
-    const destinationGuides = {
-      "Papago Park": "/papago-park-with-kids",
-      "Estrella Mountain Regional Park": "/estrella-mountain-regional-park-family-guide",
-      "Tonto Natural Bridge State Park": "/tonto-natural-bridge-with-kids",
-      "Woods Canyon Lake": "/woods-canyon-lake-with-kids",
-      "Bell Rock Pathway": "/sedona-with-kids-family-trip-guide",
-      "Fountain Park": "https://www.fountainhillsaz.gov/696/Fountain-Park"
-};
-
-    function card(a,prefs,index,ranked=rankAdventures(prefs)){
-      const details=matchDetails(a,prefs);
-      const alternative=shadeAlternative(a,prefs,ranked);
-      return `<article class="result-card" id="${cardId(a)}" tabindex="-1">
-        <div class="result-top"><div class="result-kicker">Match ${index+1}</div><h3>${a.name}</h3><div class="result-location">📍 ${a.area}</div></div>
-        <div class="result-body">
-          <p class="result-copy">${a.why}</p><h4 class="fit-heading">Why it made your shortlist</h4><p class="small-note">${details.reasons.join(' · ')}</p>
-          ${details.tradeoffs.length?`<h4 class="fit-heading">Before you choose</h4><ul class="tradeoff-list">${details.tradeoffs.map(note=>`<li>${note}</li>`).join('')}</ul>`:''}
-          ${alternative?`<a class="compare-link" href="#${cardId(alternative)}" data-compare="${cardId(alternative)}">Want more shade? Compare ${alternative.name} →</a><p class="small-note">Same activity, within your drive and time limits. Continuous shade is not verified.</p>`:prefs.shade&&shadeLevel(a)===0?'<p class="small-note">No more-shaded option is in this shortlist. Try another activity or drive range above; we have kept your limits.</p>':''}
-          <details class="route-details"><summary>Route and facility summary</summary><ul class="result-meta"><li>👨‍👩‍👧‍👦 <strong>Kids:</strong> ${a.kid}</li><li>🚻 <strong>Bathrooms:</strong> ${a.bathrooms}</li><li>🌳 <strong>Shade:</strong> ${a.shade}</li><li>🥾 <strong>Difficulty:</strong> ${a.difficulty}</li></ul></details>
-          <div class="safety">${a.season}${a.conditionsUrl?` <a href="${a.conditionsUrl}" target="_blank" rel="noopener">Current park alert ↗</a>`:""}</div>
-          <div class="result-actions"><button class="button button-primary" type="button" data-day-plan="${adventures.indexOf(a)}">Build My Day Plan</button><a class="button button-secondary" href="${sageUrl(a,prefs)}" data-sage-match="${a.name}">Refine with Sage</a><a class="guide-link" href="${destinationGuides[a.name] || '/arizona'}">${destinationGuides[a.name]?.startsWith('https://') ? 'Official Park Details' : destinationGuides[a.name] ? 'Read Family Guide' : 'Browse Guides'}</a></div>
-        </div>
-      </article>`;
-    }
-
-    let currentShortlist=null;
-
-    function shortlistText(ranked,prefs){
-      const preferenceLabels={toddlers:'Toddlers / preschoolers',elementary:'Elementary-age kids',teens:'Tweens / teens',adults:'Adults',mixed:'Mixed ages',short:'2–3 hours',half:'Half day',full:'Full day',weekend:'Weekend',hiking:'Hiking',water:'Water',scenic:'Scenic drive / views',wildlife:'Wildlife',town:'Small town',cooler:'Cooler weather'};
-      const lines=ranked.map((a,index)=>`${index+1}. ${a.name} (${a.area})\n   ${a.why}\n   Why it fits: ${matchDetails(a,prefs).reasons.join('; ')}\n   Before choosing: ${[...matchDetails(a,prefs).tradeoffs,a.season].join(' ')}\n   Build this trip with Sage: ${sageUrl(a,prefs)}`);
-      return `My Health & Travels Arizona shortlist\n\nGroup: ${preferenceLabels[prefs.group]||prefs.group}\nTime: ${preferenceLabels[prefs.time]||prefs.time}\nActivity: ${preferenceLabels[prefs.activity]||prefs.activity}\nStarting area: ${originLabels[prefs.origin]}\nDrive range: up to ${prefs.drive} minutes${prefs.shade?'\nPrioritize shade':''}${prefs.bathrooms?'\nBathrooms matter':''}${prefs.easyWalking?'\nPrefer easy walking':''}${prefs.stroller?'\nStep-free access matters':''}${prefs.dietary?`\nFood needs: ${prefs.dietary}`:''}\n\n${lines.join('\n\n')}\n\nFind another adventure: https://healthandtravels.com/#adventure-finder`;
-    }
-
-    function updateSaveOptions(ranked,prefs){
-      const text=shortlistText(ranked,prefs);
-      currentShortlist={version:2,savedAt:new Date().toISOString(),preferences:prefs,destinations:ranked.map(a=>({name:a.name,area:a.area,sageUrl:sageUrl(a,prefs)}))};
-      document.getElementById('emailShortlist').href='mailto:?subject='+encodeURIComponent('My Arizona family adventure shortlist')+'&body='+encodeURIComponent(text);
-      document.getElementById('saveStatus').textContent='';
-    }
-
-    function rememberVisit(){
-      try{sessionStorage.setItem('healthTravelsVisit',JSON.stringify(currentShortlist));return true;}catch{return false;}
-    }
-    function clearRememberedChoices(){
-      // Attempt both stores even if one is unavailable.
-      let cleared=true;
-      for(const [store,key] of [['localStorage','healthTravelsShortlist'],['sessionStorage','healthTravelsVisit']]){
-        try{window[store].removeItem(key);}catch{cleared=false;}
-      }
-      return cleared;
-    }
-    function applyFountainPick(doc){
-      // A deliberate shortcut, not a saved trip: keep group and comfort choices.
-      const suggested={origin:'phoenix',time:'half',drive:'60',activity:'water'};
-      Object.entries(suggested).forEach(([id,value])=>{doc.getElementById(id).value=value;});
-      doc.getElementById('group').focus({preventScroll:true});
-    }
-
     document.getElementById('finderForm').addEventListener('submit',function(e){
       e.preventDefault();
       const prefs=readPreferences();
@@ -660,11 +409,6 @@
     });
 
 
-    function validSavedChoices(saved){
-      if(!saved||saved.version!==2||!saved.preferences||!Array.isArray(saved.destinations))return false;
-      const prefs=saved.preferences;
-      return (prefs.easyWalking === undefined || typeof prefs.easyWalking === 'boolean')&&['shade','bathrooms','stroller'].every(key=>typeof prefs[key]==='boolean')&&['origin','group','time','drive','activity','dietary'].every(id=>Array.from(document.getElementById(id).options).some(option=>option.value===prefs[id]&&(!['origin','group'].includes(id)||option.value!=='')));
-    }
     function restoreShortlist(){
       try{
         let saved=null;
@@ -721,7 +465,7 @@
       applyFountainPick(document);
       document.getElementById('adventure-finder').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
     });
-    window.HTDayPlanner = {adventures, rankAdventures, driveMinutes, sageUrl, matchDetails, originLabels, destinationGuides, validPreferences:prefs=>validSavedChoices({version:2,preferences:prefs,destinations:[]})};
+
 
     document.getElementById('emailShortlist').addEventListener('click',function(){
       if(typeof gtag==='function') gtag('event','adventure_shortlist_email',{method:'mailto'});
@@ -742,6 +486,6 @@
       }
     });
   </script>
-  <script src="/saturday-plan.js"></script>
+  <script src="/planner-home.js"></script>
 </body>
 </html>
