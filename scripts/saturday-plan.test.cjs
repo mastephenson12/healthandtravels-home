@@ -5,8 +5,8 @@ const vm = require('node:vm');
 const {model, planText, calendarFile, calendarLink} = require('../saturday-plan.js');
 const html = fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
 const source = fs.readFileSync(require('node:path').join(__dirname,'../saturday-plan.js'),'utf8');
-const finder = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)].find(m=>m[1].includes('const adventures ='))[1];
-const context = vm.createContext({URLSearchParams, Date});
+const finder = fs.readFileSync(require('node:path').join(__dirname,'../adventure-finder-core.js'),'utf8') + '\n' + [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)].find(m=>m[1].includes("document.getElementById('finderForm').addEventListener"))[1];
+const context = vm.createContext({URLSearchParams, Date,window:{}});
 vm.runInContext(finder.split("document.getElementById('finderForm').addEventListener")[0],context);
 const api = vm.runInContext('({adventures,rankAdventures,driveMinutes,sageUrl,matchDetails,originLabels,destinationGuides})',context);
 const prefs = {origin:'phoenix',group:'elementary',time:'half',drive:'90',activity:'hiking',dietary:'Gluten-free',shade:true,bathrooms:true,easyWalking:true,stroller:false};
@@ -61,7 +61,7 @@ function runtime(saved, blocked=false, navigator={}, hash='') {
   events.hashchange({oldURL});
  }
  vm.runInContext(source,ctx);
- function build(){get('resultGrid').listeners.click({target:{closest:()=>({dataset:{dayPlan:'0'}})}});}
+ function build(){navigate('#draft='+encodeURIComponent(JSON.stringify({name:a.name,prefs})));}
  return {get,pack,storage,build,opened,navigate};
 }
 test('choose, edit, save and reload restores schedule, food, costs and packing',()=>{
@@ -170,7 +170,7 @@ test('native sharing sends a trip URL that opens a focused recipient view and ca
  const sender=runtime(null,false,{share:async value=>{payload=value;}});sender.build();
  Object.entries(inputs).forEach(([key,value])=>sender.get('day-'+key).value=value);
  await sender.get('day-share').click();
- assert.ok(payload.url.startsWith('https://healthandtravels.com/#day-plan='));
+ assert.ok(payload.url.startsWith('https://healthandtravels.com/day-plan#day-plan='));
  const previous={version:1,name:a.name,prefs,inputs:{...inputs,meal:'My own saved lunch'},checked:[false,false,false,false]};
  const recipient=runtime(previous,false,{},new URL(payload.url).hash);
  assert.equal(recipient.get('main-content').className,'shared-trip');
@@ -209,7 +209,7 @@ test('Google and ICS link back to a reopenable snapshot of the latest itinerary'
  const ics=calendarFile(a,prefs,latest,result,r.pack,api).replace(/\r\n /g,'');
  descriptions.push(ics.match(/DESCRIPTION:(.*)\r\nBEGIN:VALARM/)[1].replace(/\\n/g,'\n').replace(/\\([,;\\])/g,'$1'));
  for(const description of descriptions) {
-  const link=description.match(/https:\/\/healthandtravels.com\/#day-plan=[^\s]+/)[0];
+  const link=description.match(/https:\/\/healthandtravels.com\/day-plan#day-plan=[^\s]+/)[0];
   const reopened=runtime(null,false,{},new URL(link).hash);
   assert.equal(reopened.get('day-meal').value,latest.meal);
   assert.equal(reopened.get('day-backup').value,latest.backup);
@@ -307,10 +307,9 @@ test('fresh and same-tab links use the incoming trip for Google and preserve the
  }
 });
 
-test('shared view keeps the homepage hero containing the planner visible',()=>{
+test('shared view keeps the dedicated planner visible',()=>{
  const css=fs.readFileSync(require('node:path').join(__dirname,'../saturday-plan.css'),'utf8').replace(/\s/g,'');
- assert.ok(css.includes('#main-content.shared-trip>:not(.hero),'));
- assert.ok(css.includes('#main-content.shared-trip>.hero>:not(#saturday-plan)'));
+ assert.ok(css.includes('#main-content.shared-trip>#day-plan-empty'));
  assert.ok(!css.includes('#main-content.shared-trip>:not(#saturday-plan)'));
 });
 
@@ -343,4 +342,39 @@ test('Fountain Park matches a half-day Phoenix lake outing and keeps the officia
  assert.match(text,/Guide: https:\/\/www\.fountainhillsaz\.gov\/696\/Fountain-Park/);
  assert.match(text,/windy conditions/);
  assert.equal(new URL(api.sageUrl(park,choices)).searchParams.get('location'),'fountain-park-fountain-hills');
+});
+
+test('draft handoff preserves group choices and leaves a saved plan untouched',()=>{
+ const saved={version:1,name:a.name,prefs,inputs,checked:[true,false,false,false]};
+ const draftPrefs={...prefs,group:'adults',shade:false,dietary:'Vegan'};
+ const r=runtime(saved,false,{},'#draft='+encodeURIComponent(JSON.stringify({name:a.name,prefs:draftPrefs})));
+ assert.match(r.get('day-plan-intro').textContent,/Adults only/);
+ assert.equal(r.get('day-date').value,'');
+ assert.equal(r.get('day-hours').value,'5');
+ assert.equal(r.get('day-shared-welcome').hidden,true);
+ assert.equal(r.get('day-plan-empty').hidden,true);
+ assert.deepEqual(JSON.parse(r.storage.get('healthTravelsDayPlan.v1')),saved);
+});
+
+test('invalid drafts never substitute a saved trip or a different destination',()=>{
+ const saved={version:1,name:a.name,prefs,inputs,checked:[true,false,false,false]};
+ for(const hash of ['#draft=%broken','#draft='+encodeURIComponent(JSON.stringify({name:'Unknown destination',prefs}))]){
+  const r=runtime(saved,false,{},hash);
+  assert.equal(r.get('saturday-plan').hidden,true);
+  assert.equal(r.get('day-plan-empty').hidden,false);
+  assert.match(r.get('day-empty-status').textContent,/incomplete or no longer matches/);
+  assert.deepEqual(JSON.parse(r.storage.get('healthTravelsDayPlan.v1')),saved);
+ }
+});
+
+test('homepage has no planner form; old links redirect with the complete fragment',()=>{
+ assert.doesNotMatch(html,/id="day-plan-form"/);
+ const source=fs.readFileSync(require('node:path').join(__dirname,'../planner-home.js'),'utf8');
+ for(const hash of ['#day-plan='+encodeURIComponent(JSON.stringify({notes:'Friends 🌵'})),'#saturday-plan','#adventure-finder','']){
+  const redirects=[],events={};const savedLink={hidden:true};
+  vm.runInNewContext(source,{window:{location:{hash,replace:url=>redirects.push(url)},addEventListener:(name,fn)=>events[name]=fn},document:{getElementById:()=>savedLink},localStorage:{getItem:()=>JSON.stringify({version:1})}});
+  assert.deepEqual(redirects,hash.startsWith('#day-plan=')||hash==='#saturday-plan'?['/day-plan'+hash]:[]);
+  assert.equal(savedLink.hidden,false);
+  assert.equal(typeof events.hashchange,'function');
+ }
 });
