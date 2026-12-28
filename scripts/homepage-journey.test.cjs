@@ -3,7 +3,11 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
-const script = fs.readFileSync(require('node:path').join(__dirname,'../adventure-finder-core.js'),'utf8') + '\n' + [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)].find(m=>m[1].includes("document.getElementById('finderForm').addEventListener"))[1];
+// Read this known script fixture by its literal boundaries; this is not an HTML parser.
+const finderStart=html.indexOf("    document.getElementById('finderForm').addEventListener");
+const finderEnd=html.indexOf('  </script>',finderStart);
+assert.ok(finderStart>=0 && finderEnd>finderStart);
+const script=fs.readFileSync(require('node:path').join(__dirname,'../adventure-finder-core.js'),'utf8')+'\n'+html.slice(finderStart,finderEnd);
 const context=vm.createContext({URLSearchParams,Date,window:{}});
 vm.runInContext(script.split("document.getElementById('finderForm').addEventListener")[0],context);
 const api=vm.runInContext('({adventures,rankAdventures,driveMinutes,sageUrl,card,applyFountainPick})',context);

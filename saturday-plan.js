@@ -221,7 +221,9 @@
   });
   el('day-save').addEventListener('click', () => {
     if (!render()) return;
-    try { localStorage.setItem(KEY,JSON.stringify(snapshot())); status.textContent = 'Saved in this browser. Return to the day planner to reopen your day plan. Save again after edits.'; track('saved'); }
+    try { localStorage.setItem(KEY,JSON.stringify(snapshot()));
+      try { window.history.replaceState(null, '', window.location.pathname + window.location.search + '#saturday-plan'); } catch (_) {}
+      status.textContent = 'Saved in this browser. Return to the day planner to reopen your day plan. Save again after edits.'; track('saved'); }
     catch (_) { status.textContent = 'This browser blocked saving. Download or copy your plan to keep it.'; }
   });
   el('day-copy').addEventListener('click', async () => { if (!render()) return; try { await navigator.clipboard.writeText(text()); status.textContent = 'Complete plan copied. Paste it into a message or note.'; track('copied'); } catch (_) { fallback('Automatic copying is unavailable.'); } });

@@ -5,7 +5,11 @@ const vm = require('node:vm');
 const {model, planText, calendarFile, calendarLink} = require('../saturday-plan.js');
 const html = fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
 const source = fs.readFileSync(require('node:path').join(__dirname,'../saturday-plan.js'),'utf8');
-const finder = fs.readFileSync(require('node:path').join(__dirname,'../adventure-finder-core.js'),'utf8') + '\n' + [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)].find(m=>m[1].includes("document.getElementById('finderForm').addEventListener"))[1];
+// Read this known script fixture by its literal boundaries; this is not an HTML parser.
+const finderStart=html.indexOf("    document.getElementById('finderForm').addEventListener");
+const finderEnd=html.indexOf('  </script>',finderStart);
+assert.ok(finderStart>=0 && finderEnd>finderStart);
+const finder=fs.readFileSync(require('node:path').join(__dirname,'../adventure-finder-core.js'),'utf8')+'\n'+html.slice(finderStart,finderEnd);
 const context = vm.createContext({URLSearchParams, Date,window:{}});
 vm.runInContext(finder.split("document.getElementById('finderForm').addEventListener")[0],context);
 const api = vm.runInContext('({adventures,rankAdventures,driveMinutes,sageUrl,matchDetails,originLabels,destinationGuides})',context);
@@ -52,7 +56,7 @@ function runtime(saved, blocked=false, navigator={}, hash='') {
  const get = id => {if(!nodes.has(id))nodes.set(id,new Element(id));return nodes.get(id);};
  const storage = new Map(saved ? [['healthTravelsDayPlan.v1',JSON.stringify(saved)]] : []);
  const document = {getElementById:get,createElement:()=>new Element(),body:new Element()};
- const ctx = vm.createContext({window:{location:{hash,pathname:'/',search:''},history:{replaceState(){}},HTDayPlanner:{...api,validPreferences:p=>p?.origin==='phoenix'},matchMedia:()=>({matches:true}),print(){},open:(...args)=>opened.push(args)},document,currentShortlist:{preferences:prefs},localStorage:{getItem:k=>{if(blocked)throw Error();return storage.get(k)||null;},setItem:(k,v)=>{if(blocked)throw Error();storage.set(k,v);},removeItem:k=>storage.delete(k)},navigator,URL,URLSearchParams,Blob,setTimeout:()=>{}});
+ const ctx = vm.createContext({window:{location:{hash,pathname:'/',search:''},history:{replaceState(_state,_title,url){ctx.window.location.hash=new URL(url,'https://healthandtravels.com').hash;}},HTDayPlanner:{...api,validPreferences:p=>p?.origin==='phoenix'},matchMedia:()=>({matches:true}),print(){},open:(...args)=>opened.push(args)},document,currentShortlist:{preferences:prefs},localStorage:{getItem:k=>{if(blocked)throw Error();return storage.get(k)||null;},setItem:(k,v)=>{if(blocked)throw Error();storage.set(k,v);},removeItem:k=>storage.delete(k)},navigator,URL,URLSearchParams,Blob,setTimeout:()=>{}});
  const events = {};
  ctx.window.addEventListener = (type, fn) => { events[type] = fn; };
  function navigate(hash) {
@@ -62,7 +66,7 @@ function runtime(saved, blocked=false, navigator={}, hash='') {
  }
  vm.runInContext(source,ctx);
  function build(){navigate('#draft='+encodeURIComponent(JSON.stringify({name:a.name,prefs})));}
- return {get,pack,storage,build,opened,navigate};
+ return {get,pack,storage,build,opened,navigate,location:ctx.window.location};
 }
 test('choose, edit, save and reload restores schedule, food, costs and packing',()=>{
  const r=runtime();r.build();assert.equal(r.get('saturday-plan').hidden,false);
@@ -377,4 +381,17 @@ test('homepage has no planner form; old links redirect with the complete fragmen
   assert.equal(savedLink.hidden,false);
   assert.equal(typeof events.hashchange,'function');
  }
+});
+
+test('saving a customized draft replaces the draft fragment so reload restores edits',()=>{
+ const r=runtime();r.build();
+ Object.entries({...inputs,meeting:'Visitor Center',groupNote:'Bring snacks'}).forEach(([key,value])=>r.get('day-'+key).value=value);
+ r.pack[1].checked=true;r.get('day-save').click();
+ assert.equal(r.location.hash,'#saturday-plan');
+ const saved=JSON.parse(r.storage.get('healthTravelsDayPlan.v1'));
+ const reloaded=runtime(saved,false,{},r.location.hash);
+ assert.equal(reloaded.get('day-date').value,inputs.date);
+ assert.equal(reloaded.get('day-meeting').value,'Visitor Center');
+ assert.equal(reloaded.get('day-groupNote').value,'Bring snacks');
+ assert.equal(reloaded.pack[1].checked,true);
 });
