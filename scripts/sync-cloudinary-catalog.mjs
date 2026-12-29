@@ -59,6 +59,6 @@ const warningCounts = assets.reduce((counts, asset) => {
   return counts;
 }, {});
 await mkdir(path.dirname(outputPath), { recursive: true });
-await writeFile(outputPath, `${JSON.stringify({ schemaVersion: 1, cloudinaryPrefix: prefix, assetCount: assets.length, warningCounts, assets }, null, 2)}\\n`, 'utf8');
+await writeFile(outputPath, `${JSON.stringify({ schemaVersion: 1, cloudinaryPrefix: prefix, assetCount: assets.length, warningCounts, assets }, null, 2)}\n`, 'utf8');
 console.log(`Wrote ${assets.length} assets to ${path.relative(process.cwd(), outputPath)}.`);
 if (Object.keys(warningCounts).length) console.log('Catalog warnings:', warningCounts);
