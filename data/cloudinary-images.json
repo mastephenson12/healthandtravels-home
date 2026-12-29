@@ -1,12 +1,75 @@
 {
   "schemaVersion": 1,
   "cloudinaryPrefix": "health-and-travels",
-  "assetCount": 12,
+  "assetCount": 14,
   "warningCounts": {
     "missing-credit": 2,
     "missing-rights": 2
   },
   "assets": [
+    {
+      "publicId": "health-and-travels/arizona/sedona/2015-summer/red-rock-formation",
+      "displayName": "Sedona red-rock formation — July 2015",
+      "assetFolder": "health-and-travels/arizona/sedona/2015-summer",
+      "format": "webp",
+      "width": 1800,
+      "height": 1013,
+      "bytes": 348086,
+      "aspectRatio": 1.777,
+      "orientation": "landscape",
+      "secureUrl": "https://res.cloudinary.com/o7p0njjh/image/upload/v1798578006/health-and-travels/arizona/sedona/2015-summer/red-rock-formation.webp",
+      "uploadedAt": "2026-12-29T21:00:06Z",
+      "tags": [
+        "2015-summer",
+        "arizona",
+        "health-and-travels",
+        "ht-location-confirmed",
+        "original-photo",
+        "sedona"
+      ],
+      "alt": "Towering layered red sandstone formation in the Sedona area with desert vegetation",
+      "caption": "Original Health & Travels photograph, Sedona area, July 5, 2015. Exact trail unconfirmed.",
+      "location": "Sedona, Arizona",
+      "credit": "Mark Stephenson",
+      "rights": "user-owned",
+      "usage": [
+        "article",
+        "card",
+        "hero"
+      ],
+      "warnings": []
+    },
+    {
+      "publicId": "health-and-travels/arizona/sedona/2015-summer/red-rock-panorama",
+      "displayName": "Sedona red-rock panorama — July 2015",
+      "assetFolder": "health-and-travels/arizona/sedona/2015-summer",
+      "format": "webp",
+      "width": 1800,
+      "height": 471,
+      "bytes": 149472,
+      "aspectRatio": 3.822,
+      "orientation": "landscape",
+      "secureUrl": "https://res.cloudinary.com/o7p0njjh/image/upload/v1798578017/health-and-travels/arizona/sedona/2015-summer/red-rock-panorama.webp",
+      "uploadedAt": "2026-12-29T21:00:17Z",
+      "tags": [
+        "2015-summer",
+        "arizona",
+        "health-and-travels",
+        "ht-location-confirmed",
+        "original-photo",
+        "panorama",
+        "sedona"
+      ],
+      "alt": "Wide panorama of Sedona red rock ridges and forested valley beneath summer clouds",
+      "caption": "Original Health & Travels panoramic photograph, Sedona area, July 5, 2015. Exact trail unconfirmed.",
+      "location": "Sedona, Arizona",
+      "credit": "Mark Stephenson",
+      "rights": "user-owned",
+      "usage": [
+        "article"
+      ],
+      "warnings": []
+    },
     {
       "publicId": "health-and-travels/inbox/mogollon-rim-near-payson-arizona-1786161553291-1",
       "displayName": "mogollon-rim-near-payson-arizona-1786161553291-1",
@@ -435,4 +498,4 @@
       "warnings": []
     }
   ]
-}\n
+}
