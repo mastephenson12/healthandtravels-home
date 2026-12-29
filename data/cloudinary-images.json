@@ -1,12 +1,80 @@
 {
   "schemaVersion": 1,
   "cloudinaryPrefix": "health-and-travels",
-  "assetCount": 14,
+  "assetCount": 16,
   "warningCounts": {
     "missing-credit": 2,
     "missing-rights": 2
   },
   "assets": [
+    {
+      "publicId": "health-and-travels/arizona/page/2019-fall/glen-canyon-bridge",
+      "displayName": "Glen Canyon Bridge at dusk — November 2019",
+      "assetFolder": "health-and-travels/arizona/page/2019-fall",
+      "format": "webp",
+      "width": 1600,
+      "height": 1600,
+      "bytes": 161476,
+      "aspectRatio": 1,
+      "orientation": "square",
+      "secureUrl": "https://res.cloudinary.com/o7p0njjh/image/upload/v1798582465/health-and-travels/arizona/page/2019-fall/glen-canyon-bridge.webp",
+      "uploadedAt": "2026-12-29T22:14:25Z",
+      "tags": [
+        "2019-fall",
+        "arizona",
+        "bridge",
+        "glen-canyon",
+        "health-and-travels",
+        "ht-location-confirmed",
+        "original-photo",
+        "page",
+        "scenic-view"
+      ],
+      "alt": "Steel arch of the Glen Canyon Bridge spanning red sandstone cliffs near Page, Arizona at dusk",
+      "caption": "Original Health & Travels photo of Glen Canyon Bridge near Page, Arizona, November 23, 2019.",
+      "location": "Glen Canyon Bridge, Page, Arizona",
+      "credit": "Mark Stephenson",
+      "rights": "user-owned",
+      "usage": [
+        "article",
+        "card"
+      ],
+      "warnings": []
+    },
+    {
+      "publicId": "health-and-travels/arizona/page/2019-fall/horseshoe-bend",
+      "displayName": "Horseshoe Bend overlook — November 2019",
+      "assetFolder": "health-and-travels/arizona/page/2019-fall",
+      "format": "webp",
+      "width": 1500,
+      "height": 1500,
+      "bytes": 440820,
+      "aspectRatio": 1,
+      "orientation": "square",
+      "secureUrl": "https://res.cloudinary.com/o7p0njjh/image/upload/v1798582460/health-and-travels/arizona/page/2019-fall/horseshoe-bend.webp",
+      "uploadedAt": "2026-12-29T22:14:20Z",
+      "tags": [
+        "2019-fall",
+        "arizona",
+        "health-and-travels",
+        "horseshoe-bend",
+        "ht-location-confirmed",
+        "original-photo",
+        "page",
+        "scenic-view"
+      ],
+      "alt": "The Colorado River bends around a sandstone promontory at Horseshoe Bend near Page, Arizona",
+      "caption": "Original Health & Travels photo of Horseshoe Bend near Page, Arizona, November 23, 2019. A scenic view, not a recommendation to approach the cliff edge.",
+      "location": "Horseshoe Bend, Page, Arizona",
+      "credit": "Mark Stephenson",
+      "rights": "user-owned",
+      "usage": [
+        "article",
+        "card",
+        "hero"
+      ],
+      "warnings": []
+    },
     {
       "publicId": "health-and-travels/arizona/sedona/2015-summer/red-rock-formation",
       "displayName": "Sedona red-rock formation — July 2015",
