@@ -395,3 +395,38 @@ test('saving a customized draft replaces the draft fragment so reload restores e
  assert.equal(reloaded.get('day-groupNote').value,'Bring snacks');
  assert.equal(reloaded.pack[1].checked,true);
 });
+
+test('WhatsApp group survives sharing, saving, email and calendar and renders a join button',()=>{
+ const {whatsappGroup, whatsappShareLink, tripLink, emailLink} = require('../saturday-plan.js');
+ const invite = 'https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv?mode=gi_t';
+ const data = {...inputs,whatsappLink:invite};
+ assert.equal(whatsappGroup(data),invite);
+ const link = tripLink(a,prefs,data,[]);
+ const snapshot = JSON.parse(decodeURIComponent(new URL(link).hash.slice(10)));
+ assert.equal(snapshot.inputs.whatsappLink,invite);
+ assert.ok(decodeURIComponent(emailLink(a,prefs,data,[])).includes(invite));
+ const result = model(a,prefs,data,api);
+ assert.ok(calendarFile(a,prefs,data,result,[],api).replace(/\r\n /g,'').includes(invite));
+ const message = new URL(whatsappShareLink(a,prefs,data,[])).searchParams.get('text');
+ assert.ok(message.includes(invite)); assert.ok(message.includes(link));
+ const r = runtime(); r.build(); r.get('day-whatsappLink').value=invite;
+ r.get('day-save').click();
+ const saved=JSON.parse(r.storage.get('healthTravelsDayPlan.v1'));
+ const restored=runtime(saved);
+ assert.equal(restored.get('day-whatsappLink').value,invite);
+ assert.ok(restored.get('day-plan-preview').children.some(x=>x.textContent==='Join Trip WhatsApp Group' && x.href===invite));
+ const shared=runtime(null,false,{},new URL(tripLink(a,prefs,data,r.pack)).hash);
+ assert.ok(shared.get('day-plan-preview').children.some(x=>x.href===invite));
+ r.get('day-whatsapp').click();
+ assert.equal(new URL(r.opened[0][0]).hostname,'wa.me');
+ assert.equal(r.opened[0][2],'noopener,noreferrer');
+});
+test('WhatsApp rejects misleading or unsafe invites before opening or saving',()=>{
+ const {whatsappGroup} = require('../saturday-plan.js');
+ for(const link of ['javascript:alert(1)','http://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv','https://chat.whatsapp.com.evil.test/AbCdEfGhIjKlMnOpQrStUv','https://user@chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv','https://chat.whatsapp.com/','https://wa.me/12345','https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv#bad']) {
+   assert.throws(()=>whatsappGroup({whatsappLink:link}),/WhatsApp group/);
+   const r=runtime();r.build();r.get('day-whatsappLink').value=link;r.get('day-save').click();r.get('day-whatsapp').click();
+   assert.equal(r.storage.size,0);assert.equal(r.opened.length,0);
+ }
+ assert.equal(whatsappGroup({}),'');
+});
