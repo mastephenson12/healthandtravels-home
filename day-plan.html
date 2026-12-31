@@ -18,16 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@600;700;800;900&family=Lato:wght@400;700&display=swap" rel="stylesheet">
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-DKH3PF8GEJ"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    // Keep shared itinerary fragments and query parameters out of Analytics.
-    gtag('config', 'G-DKH3PF8GEJ', {
-      page_location: window.location.origin + window.location.pathname
-    });
-  </script>
+  <!-- This personal planning surface intentionally does not load third-party tracking scripts. -->
   <style>
     :root{--ink:#1F2937;--muted:#4b5563;--blue:#00695C;--blue-dark:#004D40;--teal:#00695C;--teal-soft:#eef8f5;--sand:#fbfaf7;--line:#e5e7eb;--white:#fff;--orange:#B85C38;--font-heading:'Bebas Neue','Helvetica Neue Condensed Black','HelveticaNeue-CondensedBlack','Arial Narrow',Impact,sans-serif;--font-body:'Lato',sans-serif;--font-button:'Inter',sans-serif}
     *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:#FBFAF7;font-family:var(--font-body);line-height:1.6}a{color:inherit}
@@ -99,19 +90,6 @@
     @media(max-width:850px){.weekend-picks{max-width:650px}}
     @media(max-width:560px){.weekend-picks{padding:0 18px 12px}.weekend-picks .guide-card-body{padding:20px}}
   </style>
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4312797998139679" crossorigin="anonymous"></script>
-  
-<script defer src="/ai-referral-tracking.js" data-ga-id="G-DKH3PF8GEJ" data-site="healthandtravels"></script>
-  <script type="text/javascript">
-(function(s, p, i, c, e) {
-    s[e] = s[e] || function() { (s[e].a = s[e].a || []).push(arguments); };
-    s[e].l = 1 * new Date();
-    var t = new Date().getTime();
-    var k = c.createElement("script"), a = c.getElementsByTagName("script")[0];
-    k.async = 1, k.src = p + "?request_id=" + i + "&t=" + t, a.parentNode.insertBefore(k, a);
-    s.pixelClientId = i;
-})(window, "https://app.datamoon.com/script", "healthandtravelscom", document, "script");
-</script>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to day plan</a>
@@ -155,8 +133,9 @@
           <div class="field"><label for="day-groupNote">Message for the group (optional)</label><input id="day-groupNote" maxlength="300" placeholder="Reply to confirm your spot, rides and what to bring"></div>
           <p class="small-note">Meeting time is separate from leaving home. Set it after reviewing the schedule; it does not change the calendar event’s start time.</p>
         </details>
-        <details open><summary>Stay together with a WhatsApp group</summary>
-          <p>Give your hiking or travel crew a place to share photos, messages and meetup updates.</p>
+        <details open><summary>Group Adventure Hub: chat and share photos</summary>
+          <p>Use the apps your crew already knows. Set up one chat, an optional photo album, or both; this is not a new messaging service.</p>
+          <h3>WhatsApp group</h3>
           <ol>
             <li>Open WhatsApp, choose New group, select your companions and name the group for this adventure.</li>
             <li>Open the group, tap its name, then Invite via link and Copy link. Ask a group admin if that option is unavailable.</li>
@@ -165,6 +144,16 @@
           <div class="field"><label for="day-whatsappLink">WhatsApp group invite link (optional)</label><input id="day-whatsappLink" type="url" maxlength="300" placeholder="https://chat.whatsapp.com/…" aria-describedby="whatsapp-help" autocomplete="off"></div>
           <p id="whatsapp-help" class="small-note">Anyone with your trip link can see and forward this invite. Share it with your crew only; group members can see one another’s phone numbers. Admins can manage join approval or reset the invite in WhatsApp. Photos and conversations stay in WhatsApp. Health &amp; Travels does not create the group or read its messages.</p>
           <p><a href="https://faq.whatsapp.com/3242937609289432" target="_blank" rel="noopener noreferrer">WhatsApp’s group setup instructions</a></p>
+          <h3>Google Chat Space</h3>
+          <p>Open Google Chat, create a Space named for your trip, and invite your group by their Google account email addresses. Copy the Space link from your browser and paste it here. Recipients may still need an invitation or approval.</p>
+          <p><a class="button button-secondary" href="https://chat.google.com/" target="_blank" rel="noopener noreferrer">Open Google Chat</a> · <a href="https://support.google.com/chat/answer/12176488" target="_blank" rel="noopener noreferrer">Space setup instructions</a></p>
+          <div class="field"><label for="day-googleChatLink">Google Chat Space link (optional)</label><input id="day-googleChatLink" type="url" maxlength="300" placeholder="https://chat.google.com/room/…" aria-describedby="group-hub-help" autocomplete="off"></div>
+          <h3>Google Photos shared album</h3>
+          <p>Open Google Photos, create an album for the trip, and invite the people you want to share with. Enable collaboration if you want them to upload. Copy the shared album link, not a personal library URL.</p>
+          <p><a class="button button-secondary" href="https://photos.google.com/" target="_blank" rel="noopener noreferrer">Open Google Photos</a> · <a href="https://support.google.com/photos/answer/9789702" target="_blank" rel="noopener noreferrer">Shared album privacy settings</a></p>
+          <div class="field"><label for="day-googlePhotosLink">Google Photos album link (optional)</label><input id="day-googlePhotosLink" type="url" maxlength="300" placeholder="https://photos.app.goo.gl/…" aria-describedby="group-hub-help" autocomplete="off"></div>
+          <p id="group-hub-help" class="small-note">Update and save your plan, then choose Copy Group Invite. Your group links are included in shared trip links, emails and calendar descriptions; anyone with that information can forward it. Prefer inviting known people and keeping album link sharing off for private family photos. If link sharing is enabled, anyone with the album link can view it and may be able to contribute. Change access in the provider app. Health &amp; Travels does not create groups, host albums or receive messages through this feature.</p>
+
         </details>
         <details><summary>Hike · Camp · 4×4: attach your outdoor apps</summary>
           <p>Keep your trail, campsite and driving route together in one trip. Paste links copied from the provider website or app. Each link goes into your shared itinerary, email and calendar description.</p>
@@ -209,6 +198,7 @@
       <div class="day-actions">
         <button class="button button-primary" id="day-save" type="button">Save on This Device</button>
         <button class="button button-secondary" id="day-link" type="button">Copy Plan Link</button>
+        <button class="button button-secondary" id="day-invite" type="button">Copy Group Invite</button>
         <button class="button button-secondary" id="day-share" type="button">Share Day Plan</button>
         <button class="button button-secondary" id="day-whatsapp" type="button">Share Trip on WhatsApp</button>
         <a class="button button-secondary" id="day-email" href="mailto:">Email Trip to Friends</a>
@@ -218,9 +208,9 @@
         <a class="button button-secondary" id="day-sage">Refine with Sage</a>
         <button class="button button-secondary" id="day-clear" type="button">Remove Saved Day Plan</button>
       </div>
-      <p class="small-note"> Save keeps this plan in this browser until you remove it or clear site data. Copy Plan Link lets someone open this complete plan on their phone without an account. The link includes your date, group preferences, food notes, outdoor-app links, WhatsApp group invite, meeting details, group message, budget, backup and packing checks; anyone with it can read them. Leave out sensitive information. Each link is a snapshot: edits need a new link. Opening a shared plan keeps your existing saved plan until you choose Save on This Device. Email Trip to Friends opens your email app with a trip link and meeting details; add recipients and send there. Health &amp; Travels does not send the email or track replies. Share Day Plan sends the itinerary link so friends can add it to their own calendar; download sends a text copy. Sage receives the finder choices in its link; your custom schedule, budget and notes stay here.</p>
+      <p class="small-note"> Save keeps this plan in this browser until you remove it or clear site data. Copy Plan Link lets someone open this complete plan on their phone without an account. The link includes your date, group preferences, food notes, outdoor-app links, optional WhatsApp, Google Chat and Google Photos links, meeting details, group message, budget, backup and packing checks; anyone with it can read them. Leave out sensitive information. Each link is a snapshot: edits need a new link. Opening a shared plan keeps your existing saved plan until you choose Save on This Device. Email Trip to Friends opens your email app with a trip link and meeting details; add recipients and send there. Health &amp; Travels does not send the email or track replies. Share Day Plan sends the itinerary link so friends can add it to their own calendar; download sends a text copy. Sage receives the finder choices in its link; your custom schedule, budget and notes stay here.</p>
       <p id="day-status" role="status" aria-live="polite"></p>
-      <label id="day-copy-fallback" hidden>Copy your plan or link manually<textarea id="day-copy-text" readonly rows="10"></textarea></label>
+      <label id="day-copy-fallback" hidden>Copy your plan, invite or link manually<textarea id="day-copy-text" readonly rows="10"></textarea></label>
     </section>
 
 </main>

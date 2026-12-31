@@ -61,15 +61,55 @@
     if (url.protocol !== 'https:' || url.hostname !== 'chat.whatsapp.com' || hasCredentials || url.port || !/^\/(?:J\/)?[A-Za-z0-9_-]{10,100}\/?$/.test(url.pathname) || url.hash) throw new Error(error);
     return url.href;
   }
+  // Only accept known HTTPS room/album URLs; do not fetch or follow them.
+  function googleGroupLink(inputs, key) {
+    const value = inputs[key];
+    if (value === undefined || value === '') return '';
+    const chat = key === 'googleChatLink';
+    const error = chat
+      ? 'Google Chat: copy the Space link from chat.google.com or Gmail Chat.'
+      : 'Google Photos: use the shared album link from photos.app.goo.gl or photos.google.com/share/.';
+    if (typeof value !== 'string' || value.length > 300) throw new Error(error);
+    let url;
+    try { url = new URL(value.trim()); } catch (_) { throw new Error(error); }
+    if (url.protocol !== 'https:' || url.username || url.password || url.port) throw new Error(error);
+    if (chat) {
+      let room = url.hostname === 'chat.google.com' && !url.hash && url.pathname.match(/^\/room\/([A-Za-z0-9_-]{4,120})\/?$/);
+      // Gmail Chat URLs contain the signed-in account index. Drop it and use
+      // the same room's account-neutral Chat URL so recipients can choose an account.
+      if (!room && (url.hostname === 'mail.google.com' || url.hostname === 'chat.google.com') &&
+          (/^\/chat(?:\/u\/\d+)?\/?$/.test(url.pathname) || /^\/u\/\d+\/?$/.test(url.pathname) ||
+           (url.hostname === 'mail.google.com' && /^\/mail\/u\/\d+\/?$/.test(url.pathname)))) {
+        room = url.hash.match(/^#chat\/space\/([A-Za-z0-9_-]{4,120})\/?$/);
+      }
+      if (!room) throw new Error(error);
+      return 'https://chat.google.com/room/' + room[1];
+    }
+    if (url.hash) throw new Error(error);
+    if (url.hostname === 'photos.app.goo.gl' && /^\/[A-Za-z0-9_-]{5,120}\/?$/.test(url.pathname) && !url.search) return url.href;
+    if (url.hostname === 'photos.google.com' && /^\/share\/[A-Za-z0-9_-]{5,200}\/?$/.test(url.pathname) &&
+        [...url.searchParams.keys()].every(k => k === 'key') && url.searchParams.getAll('key').length <= 1 &&
+        (!url.searchParams.has('key') || /^[A-Za-z0-9_-]{1,200}$/.test(url.searchParams.get('key')))) return url.href;
+    throw new Error(error);
+  }
+  function googleGroupLinks(inputs) {
+    return [
+      {label:'Open Trip Google Chat', textLabel:'GOOGLE CHAT SPACE', url:googleGroupLink(inputs,'googleChatLink')},
+      {label:'Open Shared Photo Album', textLabel:'GOOGLE PHOTOS ALBUM', url:googleGroupLink(inputs,'googlePhotosLink')}
+    ].filter(item => item.url);
+  }
+  function groupInviteText(a, prefs, inputs, checks) {
+    return 'Join our Arizona adventure: ' + a.name + '\nDate: ' + (inputs.date || 'Please confirm') + '\n' + groupDetails(inputs).join('\n') + '\n\nOpen the itinerary and add it to your calendar:\n' + tripLink(a,prefs,inputs,checks) + '\n\nThis plan is a snapshot; ask for a new link if plans change.';
+  }
   function whatsappShareLink(a, prefs, inputs, checks) {
-    const message = 'Join our Arizona adventure: ' + a.name + '\nDate: ' + (inputs.date || 'Please confirm') + '\n' + groupDetails(inputs).join('\n') + '\n\nOpen the itinerary and add it to your calendar:\n' + tripLink(a,prefs,inputs,checks) + '\n\nThis plan is a snapshot; ask for a new link if plans change.';
-    return 'https://wa.me/?text=' + encodeURIComponent(message);
+    return 'https://wa.me/?text=' + encodeURIComponent(groupInviteText(a,prefs,inputs,checks));
   }
   function groupDetails(inputs) {
     return ['MEETING POINT: ' + (inputs.meeting || 'Confirm with the organizer'),
       'MEET AT: ' + (inputs.meetTime || 'Confirm with the organizer') + ' (Arizona time; separate from leave-home time)',
       'GROUP NOTES: ' + (inputs.groupNote || 'Confirm who is coming, rides and shared costs with the organizer'),
-      ...(whatsappGroup(inputs) ? ['WHATSAPP GROUP: ' + whatsappGroup(inputs)] : [])];
+      ...(whatsappGroup(inputs) ? ['WHATSAPP GROUP: ' + whatsappGroup(inputs)] : []),
+      ...googleGroupLinks(inputs).map(item => item.textLabel + ': ' + item.url)];
   }
   function emailLink(a, prefs, inputs, checks) {
     const body = 'Join our Arizona adventure: ' + a.name + '\nDate: ' + (inputs.date || 'Please confirm') + '\n' + groupDetails(inputs).concat(outdoorText(inputs)).join('\n') + '\n\nOpen the full itinerary and add it to your calendar:\n' + tripLink(a,prefs,inputs,checks) + '\n\nReply to this email to coordinate. This is a snapshot; ask for a new link if plans change.';
@@ -81,6 +121,7 @@
   function tripLink(a, prefs, inputs, checks) {
     outdoorLinks(inputs);
     whatsappGroup(inputs);
+    googleGroupLinks(inputs);
     const snapshot = {version:1,name:a.name,prefs,inputs,checked:checks.map(x => x.checked)};
     const link = 'https://healthandtravels.com/day-plan#day-plan=' + encodeURIComponent(JSON.stringify(snapshot));
     if (link.length > 12000) throw new Error('This plan is too long for a link. Use Copy Day Plan or Download Text Copy.');
@@ -137,11 +178,11 @@
       return folded;
     }).join('\r\n') + '\r\n';
   }
-  if (typeof module === 'object' && module.exports) { module.exports = {model, planText, calendarFile, calendarLink, tripLink, emailLink, groupDetails, outdoorLinks, whatsappGroup, whatsappShareLink, money, clock}; return; }
+  if (typeof module === 'object' && module.exports) { module.exports = {model, planText, calendarFile, calendarLink, tripLink, emailLink, groupDetails, outdoorLinks, whatsappGroup, whatsappShareLink, googleGroupLinks, groupInviteText, money, clock}; return; }
   const api = window.HTDayPlanner;
   if (!api || !document.getElementById('saturday-plan')) return;
   const el = id => document.getElementById(id), panel = el('saturday-plan'), status = el('day-status');
-  const optionalFields = ['meeting','meetTime','groupNote','whatsappLink',...Object.keys(outdoorProviders)];
+  const optionalFields = ['meeting','meetTime','groupNote','whatsappLink','googleChatLink','googlePhotosLink',...Object.keys(outdoorProviders)];
   const fields = ['date','depart','hours','budget','fees','food','fuel','meal','backup',...optionalFields];
   let selected = null, prefs = null;
   function sharedView(active) {
@@ -164,8 +205,8 @@
   function current() { return model(selected, prefs, values(), api); }
   function render() {
     if (!selected || !el('day-plan-form').reportValidity()) return false;
-    let attachments, groupLink;
-    try { attachments = outdoorLinks(values()); groupLink = whatsappGroup(values()); } catch (error) { status.textContent = error.message; return false; }
+    let attachments, groupLink, googleLinks;
+    try { attachments = outdoorLinks(values()); groupLink = whatsappGroup(values()); googleLinks = googleGroupLinks(values()); } catch (error) { status.textContent = error.message; return false; }
     const result = current(), preview = el('day-plan-preview');
     preview.replaceChildren();
     el('day-plan-intro').textContent = selected.name + ' · ' + api.originLabels[prefs.origin] + ' · ' + result.group;
@@ -173,11 +214,18 @@
     if (result.needs.length) node('p', result.needs.join(' · '), preview);
     if (result.warning) node('p', result.warning, preview).className = 'day-warning';
     node('h3', 'Meet your group', preview);
-    groupDetails(values()).filter(detail => !detail.startsWith('WHATSAPP GROUP:')).forEach(detail => node('p',detail,preview));
+    groupDetails(values()).filter(detail => !/^(WHATSAPP GROUP|GOOGLE CHAT SPACE|GOOGLE PHOTOS ALBUM):/.test(detail)).forEach(detail => node('p',detail,preview));
     if (groupLink) {
       const join = node('a','Join Trip WhatsApp Group',preview);
       join.href = groupLink; join.target = '_blank'; join.rel = 'noopener noreferrer'; join.className = 'button button-primary';
       node('p','Share photos, messages and meetup updates in WhatsApp. Joining may require admin approval. Your phone number is visible to other group members.',preview);
+    }
+    if (googleLinks.length) {
+      googleLinks.forEach(item => {
+        const link = node('a',item.label,preview);
+        link.href = item.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.className = 'button button-secondary';
+        node('p',item.textLabel === 'GOOGLE CHAT SPACE' ? 'Sign in with your invited Google account; ask the organizer for access if needed.' : 'View or contribute photos as allowed by the album owner. Share only with your crew.',preview);
+      });
     }
     node('p','The schedule below starts from the organizer’s area. Plan your own travel to the meeting point; meeting details do not change the schedule or calendar start time.',preview);
     if (attachments.length) {
@@ -233,6 +281,17 @@
     try { await navigator.clipboard.writeText(link); status.textContent = 'Plan link copied. Send it to your group; anyone with the link can open these notes. Later edits need a new link.'; track('link_copied'); }
     catch (_) { linkFallback(link); }
   });
+  el('day-invite').addEventListener('click', async () => {
+    if (!render()) return;
+    let message;
+    try { message = groupInviteText(selected,prefs,values(),checks()); } catch (error) { status.textContent = error.message; return; }
+    try { await navigator.clipboard.writeText(message); status.textContent = 'Group invite copied. Paste it into your chosen group chat or message, review the details and send it yourself.'; }
+    catch (_) {
+      el('day-copy-fallback').hidden = false; el('day-copy-text').value = message;
+      el('day-copy-text').focus(); el('day-copy-text').select();
+      status.textContent = 'Select and copy the group invite below, then paste it into your group chat. Share only with your crew.';
+    }
+  });
   el('day-email').addEventListener('click', event => {
     if (!render()) { event.preventDefault(); return; }
     try {
@@ -254,7 +313,7 @@
     try {
       const url = whatsappShareLink(selected,prefs,values(),checks());
       window.open(url,'_blank','noopener,noreferrer');
-      status.textContent = 'WhatsApp requested. Choose your trip group or contacts, review the message and tap Send. If it did not open, use Copy Plan Link and paste it into WhatsApp. This button does not create a group.';
+      status.textContent = 'WhatsApp requested. Choose your trip group or contacts, review the message and tap Send. If it did not open, use Copy Group Invite and paste it into WhatsApp. This button does not create a group.';
       track('whatsapp_opened');
     } catch (error) { status.textContent = error.message; }
   });
@@ -299,7 +358,7 @@
     if (saved?.version === 1 && api.validPreferences(saved.prefs) && saved.inputs && fields.every(key => (optionalFields.includes(key) && saved.inputs[key] === undefined) || (typeof saved.inputs[key] === 'string' && saved.inputs[key].length <= (outdoorProviders[key] ? 2048 : 300))) && (!saved.inputs.meetTime || /^([01]\d|2[0-3]):[0-5]\d$/.test(saved.inputs.meetTime)) && Array.isArray(saved.checked) && saved.checked.length === checks().length && saved.checked.every(x => typeof x === 'boolean')) {
       const item = api.adventures.find(a => a.name === saved.name);
       if (item && api.rankAdventures(saved.prefs).includes(item)) {
-        outdoorLinks(saved.inputs); whatsappGroup(saved.inputs); model(item,saved.prefs,saved.inputs,api); selected = item; prefs = saved.prefs;
+        outdoorLinks(saved.inputs); whatsappGroup(saved.inputs); googleGroupLinks(saved.inputs); model(item,saved.prefs,saved.inputs,api); selected = item; prefs = saved.prefs;
         fields.forEach(key => { el('day-' + key).value = saved.inputs[key] || '';  }); checks().forEach((x,i) => { x.checked = saved.checked[i]; }); panel.hidden = false; if (!render()) return false; el('day-plan-empty').hidden = true; status.textContent = shared ? 'A shared day plan is open. Review it, then Save on This Device to keep your own copy. Recheck current conditions before leaving.' : 'Your saved day plan is back. Recheck current access, prices and conditions before leaving.';
         if (shared) { sharedView(true); status.textContent += ' Choose Add to My Calendar above; sign in to your calendar provider and save the event. Packing checks reflect the shared copy, so review them for yourself.'; el('day-plan-title').focus({preventScroll:true}); panel.scrollIntoView({behavior:'auto'}); }
         return true;

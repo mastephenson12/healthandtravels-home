@@ -430,3 +430,70 @@ test('WhatsApp rejects misleading or unsafe invites before opening or saving',()
  }
  assert.equal(whatsappGroup({}),'');
 });
+
+test('Google group links survive share, save, recipient view, invite, email and calendars',async()=>{
+ const {googleGroupLinks,groupInviteText,tripLink,emailLink,whatsappShareLink}=require('../saturday-plan.js');
+ const chat='https://mail.google.com/mail/u/2/#chat/space/AAAAXYZ';
+ const room='https://chat.google.com/room/AAAAXYZ';
+ const album='https://photos.app.goo.gl/ExampleAlbum123';
+ const data={...inputs,googleChatLink:chat,googlePhotosLink:album,whatsappLink:'https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv'};
+ assert.deepEqual(googleGroupLinks(data).map(x=>x.url),[room,album]);
+ assert.equal(googleGroupLinks({googleChatLink:'https://mail.google.com/chat/u/2/#chat/space/AAAAXYZ'})[0].url,room);
+ assert.equal(googleGroupLinks({googleChatLink:'https://mail.google.com/mail/u/0/#chat/space/AAAAAAAAA'})[0].url,'https://chat.google.com/room/AAAAAAAAA');
+ const r=runtime(null,false,{clipboard:{writeText:async t=>{r.copied=t;}}});r.build();
+ Object.entries(data).forEach(([k,v])=>r.get('day-'+k).value=v);
+ r.get('day-save').click();
+ const saved=JSON.parse(r.storage.get('healthTravelsDayPlan.v1'));
+ const copiedLink=tripLink(a,prefs,saved.inputs,r.pack);
+ const result=model(a,prefs,data,api);
+ const recipient=runtime(null,false,{},new URL(copiedLink).hash);
+ assert.equal(recipient.get('day-googleChatLink').value,chat);
+ assert.equal(recipient.get('day-googlePhotosLink').value,album);
+ for (const url of [room,album]) {
+   assert.ok(recipient.get('day-plan-preview').children.some(x=>x.href===url && x.rel==='noopener noreferrer'));
+   assert.ok(groupInviteText(a,prefs,data,[]).includes(url));
+   assert.ok(new URL(whatsappShareLink(a,prefs,data,[])).searchParams.get('text').includes(url));
+   assert.ok(new URL(emailLink(a,prefs,data,[])).searchParams.get('body').includes(url));
+   assert.ok(new URL(calendarLink('google',a,prefs,data,result,[],api)).searchParams.get('details').includes(url));
+   assert.ok(calendarFile(a,prefs,data,result,[],api).replace(/\r\n /g,'').includes(url));
+ }
+ await r.get('day-invite').click();
+ assert.ok(r.copied.split('\n').some(line=>line===copiedLink));
+ assert.ok(r.copied.split('\n').some(line=>line==='GOOGLE CHAT SPACE: '+room));
+ assert.ok(r.copied.split('\n').some(line=>line==='GOOGLE PHOTOS ALBUM: '+album));
+ const stored=runtime(saved);
+ assert.equal(stored.get('day-googlePhotosLink').value,album);
+ await stored.get('day-invite').click();
+ assert.equal(stored.get('day-copy-fallback').hidden,false);
+ assert.ok(stored.get('day-copy-text').value.split('\n').some(line=>line==='GOOGLE PHOTOS ALBUM: '+album));
+ assert.equal(stored.opened.length,0);
+});
+
+test('Google link validation rejects impersonations and malformed links before sharing',()=>{
+ const {googleGroupLinks,tripLink}=require('../saturday-plan.js');
+ assert.deepEqual(googleGroupLinks({}),[]);
+ assert.equal(googleGroupLinks({googlePhotosLink:'https://photos.google.com/share/AF1QipExample?key=ABCD_123'})[0].url,'https://photos.google.com/share/AF1QipExample?key=ABCD_123');
+ for(const [key, values] of Object.entries({
+  googleChatLink:['javascript:alert(1)','https://chat.google.com.evil.test/room/ABCDE','http://chat.google.com/room/ABCDE','https://user@chat.google.com/room/ABCDE','https://chat.google.com:8443/room/ABCDE','https://chat.google.com/','https://mail.google.com/mail/u/0/#inbox','https://chat.google.com/mail/u/0/#chat/space/AAAAAAA'],
+  googlePhotosLink:['javascript:alert(1)','https://photos.app.goo.gl.evil.test/ExampleAlbum','https://photos.google.com/album/PrivateAlbum','https://photos.google.com/share/Example?key=https://evil.test','https://photos.google.com/share/Example?redirect=https://evil.test','https://user@photos.app.goo.gl/ExampleAlbum','http://photos.app.goo.gl/ExampleAlbum']
+ })){
+   for(const value of values) {
+     assert.throws(()=>googleGroupLinks({[key]:value}),/Google/);
+     assert.throws(()=>tripLink(a,prefs,{...inputs,[key]:value},[]),/Google/);
+     const r=runtime();r.build();r.get('day-'+key).value=value;r.get('day-save').click();
+     assert.equal(r.storage.size,0);assert.match(r.get('day-status').textContent,/Google/);
+   }
+ }
+ const previous={version:1,name:a.name,prefs,inputs,checked:[false,false,false,false]};
+ const bad={...previous,inputs:{...inputs,googlePhotosLink:'https://evil.test/'}};
+ const recipient=runtime(previous,false,{},'#day-plan='+encodeURIComponent(JSON.stringify(bad)));
+ assert.match(recipient.get('day-status').textContent,/incomplete or invalid/);
+ assert.deepEqual(JSON.parse(recipient.storage.get('healthTravelsDayPlan.v1')),previous);
+});
+
+test('personal day-plan page includes group hub controls and no third-party tracking scripts',()=>{
+ const page=fs.readFileSync(require('node:path').join(__dirname,'../day-plan.html'),'utf8');
+ for (const id of ['day-googleChatLink','day-googlePhotosLink','day-invite','day-whatsappLink']) assert.ok(page.includes('id="'+id+'"'));
+ assert.match(page,/anyone with that information can forward it/);
+ assert.doesNotMatch(page,/googletagmanager|adsbygoogle|datamoon\.com|ai-referral-tracking\.js/);
+});
