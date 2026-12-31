@@ -433,11 +433,13 @@ test('WhatsApp rejects misleading or unsafe invites before opening or saving',()
 
 test('Google group links survive share, save, recipient view, invite, email and calendars',async()=>{
  const {googleGroupLinks,groupInviteText,tripLink,emailLink,whatsappShareLink}=require('../saturday-plan.js');
- const chat='https://mail.google.com/chat/u/2/#chat/space/AAAAXYZ';
+ const chat='https://mail.google.com/mail/u/2/#chat/space/AAAAXYZ';
  const room='https://chat.google.com/room/AAAAXYZ';
  const album='https://photos.app.goo.gl/ExampleAlbum123';
  const data={...inputs,googleChatLink:chat,googlePhotosLink:album,whatsappLink:'https://chat.whatsapp.com/AbCdEfGhIjKlMnOpQrStUv'};
  assert.deepEqual(googleGroupLinks(data).map(x=>x.url),[room,album]);
+ assert.equal(googleGroupLinks({googleChatLink:'https://mail.google.com/chat/u/2/#chat/space/AAAAXYZ'})[0].url,room);
+ assert.equal(googleGroupLinks({googleChatLink:'https://mail.google.com/mail/u/0/#chat/space/AAAAAAAAA'})[0].url,'https://chat.google.com/room/AAAAAAAAA');
  const r=runtime(null,false,{clipboard:{writeText:async t=>{r.copied=t;}}});r.build();
  Object.entries(data).forEach(([k,v])=>r.get('day-'+k).value=v);
  r.get('day-save').click();
@@ -472,7 +474,7 @@ test('Google link validation rejects impersonations and malformed links before s
  assert.deepEqual(googleGroupLinks({}),[]);
  assert.equal(googleGroupLinks({googlePhotosLink:'https://photos.google.com/share/AF1QipExample?key=ABCD_123'})[0].url,'https://photos.google.com/share/AF1QipExample?key=ABCD_123');
  for(const [key, values] of Object.entries({
-  googleChatLink:['javascript:alert(1)','https://chat.google.com.evil.test/room/ABCDE','http://chat.google.com/room/ABCDE','https://user@chat.google.com/room/ABCDE','https://chat.google.com:8443/room/ABCDE','https://chat.google.com/','https://mail.google.com/mail/u/0/#inbox'],
+  googleChatLink:['javascript:alert(1)','https://chat.google.com.evil.test/room/ABCDE','http://chat.google.com/room/ABCDE','https://user@chat.google.com/room/ABCDE','https://chat.google.com:8443/room/ABCDE','https://chat.google.com/','https://mail.google.com/mail/u/0/#inbox','https://chat.google.com/mail/u/0/#chat/space/AAAAAAA'],
   googlePhotosLink:['javascript:alert(1)','https://photos.app.goo.gl.evil.test/ExampleAlbum','https://photos.google.com/album/PrivateAlbum','https://photos.google.com/share/Example?key=https://evil.test','https://photos.google.com/share/Example?redirect=https://evil.test','https://user@photos.app.goo.gl/ExampleAlbum','http://photos.app.goo.gl/ExampleAlbum']
  })){
    for(const value of values) {
