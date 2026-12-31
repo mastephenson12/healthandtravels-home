@@ -458,14 +458,14 @@ test('Google group links survive share, save, recipient view, invite, email and 
    assert.ok(calendarFile(a,prefs,data,result,[],api).replace(/\r\n /g,'').includes(url));
  }
  await r.get('day-invite').click();
- assert.ok(r.copied.includes(copiedLink));
- assert.ok(r.copied.includes(room));
- assert.ok(r.copied.includes(album));
+ assert.ok(r.copied.split('\n').some(line=>line===copiedLink));
+ assert.ok(r.copied.split('\n').some(line=>line==='GOOGLE CHAT SPACE: '+room));
+ assert.ok(r.copied.split('\n').some(line=>line==='GOOGLE PHOTOS ALBUM: '+album));
  const stored=runtime(saved);
  assert.equal(stored.get('day-googlePhotosLink').value,album);
  await stored.get('day-invite').click();
  assert.equal(stored.get('day-copy-fallback').hidden,false);
- assert.ok(stored.get('day-copy-text').value.includes(album));
+ assert.ok(stored.get('day-copy-text').value.split('\n').some(line=>line==='GOOGLE PHOTOS ALBUM: '+album));
  assert.equal(stored.opened.length,0);
 });
 
