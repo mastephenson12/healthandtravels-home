@@ -53,9 +53,25 @@ test('corrupt or blocked storage falls back and never renders stored markup or l
  const storage={local:saved.storage.local,session:'bad json'};const restored=browser(storage);
  assert.match(restored.get('resultsSummary').textContent,/Welcome back/);
  const malicious=JSON.parse(storage.local);malicious.preferences.origin='<img onerror=alert(1)>';
- const invalid=browser({session:JSON.stringify(malicious)});assert.equal(invalid.get('resultGrid').innerHTML,'');
+ const invalid=browser({session:JSON.stringify(malicious)});
+ assert.match(invalid.get('shortlist-heading').textContent,/Example outings/);
+ assert.doesNotMatch(invalid.get('resultGrid').innerHTML,/onerror|<img/);
  const blocked=browser({session:new Error('blocked'),local:new Error('blocked')});
  assert.doesNotThrow(()=>blocked.submit());assert.match(blocked.get('returnNotice').textContent,/could not remember/);
+});
+
+test('first visit shows three usable examples without storing assumed preferences',()=>{
+ const {get,storage}=browser();
+ assert.equal((get('resultGrid').innerHTML.match(/class="result-card"/g)||[]).length,3);
+ assert.match(get('shortlist-heading').textContent,/Example outings from Phoenix/);
+ assert.match(get('emailShortlist').href,/mailto:/);
+ assert.equal(storage.session,undefined);
+ assert.equal(storage.local,undefined);
+ assert.equal(get('.save-plan').hidden,false);
+ const custom=browser();custom.submit();
+ assert.equal(custom.get('shortlist-heading').textContent,'Your outing shortlist');
+ custom.get('clearShortlist').handlers.click();
+ assert.match(custom.get('shortlist-heading').textContent,/Example outings/);
 });
 test('zero-match preferences restore with a reachable clear control',()=>{
  const storage={};const first=browser(storage);first.get('origin').value='flagstaff';first.get('drive').value='30';first.submit();
@@ -86,3 +102,4 @@ test('easy walking affects the shortlist, carries into Sage and restores with th
  assert.match(restored.get('resultsSummary').textContent,/Welcome back/);
  assert.equal(restored.get('easyWalking').checked,false);
 });
+
