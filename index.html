@@ -85,6 +85,10 @@
     .pass-promo{margin:8px 0 28px;padding:24px;border:1px solid #b8d9d2;border-radius:18px;background:linear-gradient(135deg,#eef8f5,#FBFAF7);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center}
     @media(max-width:560px){.pass-promo{grid-template-columns:1fr;padding:18px}.more-options{padding:16px}}
     .family-needs .guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .finder-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .finder-grid .field:last-child{grid-column:1/-1}
+    [hidden]{display:none!important}
+    @media(max-width:560px){.finder-grid{grid-template-columns:1fr;gap:14px}}
     @media(max-width:850px){.family-needs .guide-grid{grid-template-columns:1fr}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
@@ -188,7 +192,7 @@
           <p class="small-note">Created by <a href="/about">Mark Stephenson, RN</a>, Arizona dad and outdoor explorer.</p>
           <p id="saved-day-plan" hidden><a class="button button-secondary" href="/day-plan">Reopen My Saved Day Plan</a></p>
           <div class="quick-guides" aria-label="Start with a park guide"><p class="small-note"><strong>Prefer to explore a park first?</strong> Start with a guide featuring our original photos.</p><div class="hero-actions"><a class="button button-secondary" href="/papago-park-with-kids">Papago Park</a><a class="button button-secondary" href="/estrella-mountain-regional-park-family-guide">Estrella Mountain</a><a class="button button-secondary" href="/the-crack-wet-beaver-creek-hike">Wet Beaver Creek</a></div><p class="small-note">Wet Beaver Creek’s hike to The Crack is a rocky seven-mile round trip. Read the guide before choosing it for your group.</p></div>
-          <p class="direct-plan">Already have a destination? <a href="https://sage.healthandtravels.com/trip-builder?source=health-travels-homepage&amp;utm_source=healthandtravels&amp;utm_medium=homepage_hero&amp;utm_campaign=direct_plan" data-sage-direct>Open Sage</a></p>
+          <p class="direct-plan">Already have a spot in mind? <a href="https://sage.healthandtravels.com/trip-builder?source=health-travels-homepage&amp;utm_source=healthandtravels&amp;utm_medium=homepage_hero&amp;utm_campaign=direct_plan" data-sage-direct>Build a custom schedule in Sage</a></p>
         </div>
         <aside class="hero-snapshot" aria-label="From idea to a day out">
           <div class="snapshot-head"><p>From idea to a day out</p><h2>Choose → Plan → Go</h2></div>
@@ -197,6 +201,40 @@
       </div>
     </div>
 
+
+    <div class="finder-wrap" id="adventure-finder">
+      <div class="finder">
+        <div class="finder-head"><p class="eyebrow">1 · Choose</p><h2>What fits your group today?</h2><p>Five quick choices. Add comfort or food needs only if they matter to your day.</p></div>
+        <div class="finder-body">
+          <form id="finderForm">
+            <div class="finder-grid">
+              <div class="field"><label for="origin">Where are you starting?</label><select id="origin" required><option value="" selected disabled>Choose your starting area</option><option value="phoenix">Phoenix metro</option><option value="tucson">Tucson</option><option value="flagstaff">Flagstaff / Northern Arizona</option><option value="sedona">Sedona / Verde Valley</option><option value="prescott">Prescott</option></select></div>
+              <div class="field"><label for="group">Who’s going?</label><select id="group" required><option value="" selected disabled>Choose your group</option><option value="toddlers">Family with toddlers / preschoolers</option><option value="elementary">Family with elementary-age kids</option><option value="teens">Family with tweens / teens</option><option value="mixed">Family with mixed ages</option><option value="adults">Friends / adults only</option></select></div>
+              <div class="field"><label for="time">How much time do you have?</label><select id="time" required><option value="short">2–3 hours</option><option value="half">Half day</option><option value="full" selected>Full day</option><option value="weekend">Weekend</option></select></div>
+              <div class="field"><label for="drive">How far will you drive?</label><select id="drive" required><option value="30">About 30 minutes</option><option value="60">About 60 minutes</option><option value="90" selected>About 90 minutes</option><option value="120">Up to 2 hours</option></select></div>
+              <div class="field"><label for="activity">What sounds good?</label><select id="activity" required><option value="hiking">Hiking</option><option value="water">Water</option><option value="scenic">Scenic drive / views</option><option value="wildlife">Wildlife</option><option value="town">Small town</option><option value="cooler">Cooler weather</option></select></div>
+            </div>
+            <details class="comfort-options"><summary>Comfort &amp; food needs (optional)</summary><p class="small-note">Select what matters. We’ll flag tradeoffs; availability is not guaranteed.</p><div class="comfort-checks"><label><input id="shade" type="checkbox"> Prioritize shade</label><label><input id="bathrooms" type="checkbox"> Bathrooms matter</label><label><input id="easyWalking" type="checkbox"> Prefer easy walking</label><label><input id="stroller" type="checkbox"> Stroller / step-free access matters</label></div>              <div class="field"><label for="dietary">Any food needs?</label><select id="dietary"><option value="">No special request</option><option value="Vegetarian">Vegetarian</option><option value="Vegan">Vegan</option><option value="Gluten-free">Gluten-free</option><option value="Dairy-free">Dairy-free</option><option value="Nut allergy">Nut allergy</option><option value="Multiple needs">Multiple needs</option></select></div></details>
+            <div class="finder-action"><button class="button button-primary" type="submit">Show My Outings</button><p class="small-note">Drive times are broad estimates, not live navigation. Submitted choices stay in this tab so you can return from Sage. Save the shortlist to keep it on this device between visits. Review current access before leaving.</p></div>
+            <noscript><p>To use the finder, enable JavaScript. You can also <a href="/arizona">browse Arizona guides</a> or <a href="https://sage.healthandtravels.com/trip-builder">open Sage</a>.</p></noscript>
+          </form>
+
+          <p class="small-note return-note" id="returnNotice" hidden></p><button class="button button-secondary" id="clearShortlist" type="button" hidden>Clear Remembered Choices</button>
+          <section class="results" id="results" aria-live="polite">
+            <div class="results-head"><div><h3 tabindex="-1" id="shortlist-heading">Choose an outing to plan</h3><p id="resultsSummary"></p></div></div>
+            <div class="result-grid" id="resultGrid"></div><p id="empty-results-links" hidden><a href="/arizona">Browse Arizona guides</a> or <a data-sage-direct href="https://sage.healthandtravels.com/trip-builder?source=health-travels-homepage&amp;utm_source=healthandtravels&amp;utm_medium=empty_shortlist&amp;utm_campaign=homepage_match">choose a destination in Sage</a>.</p>
+            <details class="save-plan"><summary>Keep this shortlist for later</summary>
+              <div class="save-plan-grid">
+                <div><h3 id="save-plan-title">Keep your shortlist</h3><p>Save these ideas on your device or email the shortlist to yourself. Choose an outing to build, save and share your complete day plan.</p></div>
+                <div class="save-plan-actions"><button class="button button-secondary" id="saveShortlist" type="button">Save My Shortlist</button><button class="button button-secondary" id="shareShortlist" type="button">Share My Shortlist</button><button class="button button-secondary" id="copyShortlist" type="button">Copy My Shortlist</button><a class="button button-secondary" id="emailShortlist" href="#">Email My Shortlist</a><a class="shortlist-extra" id="starterPackLink" href="https://newsletter.healthandtravels.com/subscribe?utm_source=healthandtravels&amp;utm_medium=adventure_finder&amp;utm_campaign=shortlist_save&amp;utm_content=starter_pack">Get the Free Starter Pack</a></div>
+              </div>
+              <p class="save-status" id="saveStatus" role="status" aria-live="polite"></p>
+              <small>“Email My Shortlist” opens your email app; Health &amp; Travels does not receive the address. Newsletter signup is handled separately by Beehiiv. See our <a href="/privacy-policy">privacy policy</a>.</small>
+            </details>
+          </section>
+        </div>
+      </div>
+    </div>
 
     <section class="weekend-picks" aria-labelledby="weekend-picks-heading">
       <div class="section-heading">
@@ -235,39 +273,7 @@
       <p class="guide-support">Drive times are rough planning estimates from the Phoenix area, not live navigation. Check weather, access, hours, fees and facilities before leaving. Want a different fit? <a href="#adventure-finder">Compare outings for your group below</a>.</p>
     </section>
 
-    <div class="finder-wrap" id="adventure-finder">
-      <div class="finder">
-        <div class="finder-head"><p class="eyebrow">1 · Choose</p><h2>What fits your group today?</h2><p>Five quick choices. Add comfort or food needs only if they matter to your day.</p></div>
-        <div class="finder-body">
-          <form id="finderForm">
-            <div class="finder-grid">
-              <div class="field"><label for="origin">Where are you starting?</label><select id="origin" required><option value="" selected disabled>Choose your starting area</option><option value="phoenix">Phoenix metro</option><option value="tucson">Tucson</option><option value="flagstaff">Flagstaff / Northern Arizona</option><option value="sedona">Sedona / Verde Valley</option><option value="prescott">Prescott</option></select></div>
-              <div class="field"><label for="group">Who’s going?</label><select id="group" required><option value="" selected disabled>Choose your group</option><option value="toddlers">Family with toddlers / preschoolers</option><option value="elementary">Family with elementary-age kids</option><option value="teens">Family with tweens / teens</option><option value="mixed">Family with mixed ages</option><option value="adults">Friends / adults only</option></select></div>
-              <div class="field"><label for="time">How much time do you have?</label><select id="time" required><option value="short">2–3 hours</option><option value="half">Half day</option><option value="full" selected>Full day</option><option value="weekend">Weekend</option></select></div>
-              <div class="field"><label for="drive">How far will you drive?</label><select id="drive" required><option value="30">About 30 minutes</option><option value="60">About 60 minutes</option><option value="90" selected>About 90 minutes</option><option value="120">Up to 2 hours</option></select></div>
-              <div class="field"><label for="activity">What sounds good?</label><select id="activity" required><option value="hiking">Hiking</option><option value="water">Water</option><option value="scenic">Scenic drive / views</option><option value="wildlife">Wildlife</option><option value="town">Small town</option><option value="cooler">Cooler weather</option></select></div>
-            </div>
-            <details class="comfort-options"><summary>Comfort &amp; food needs (optional)</summary><p class="small-note">Select what matters. We’ll flag tradeoffs; availability is not guaranteed.</p><div class="comfort-checks"><label><input id="shade" type="checkbox"> Prioritize shade</label><label><input id="bathrooms" type="checkbox"> Bathrooms matter</label><label><input id="easyWalking" type="checkbox"> Prefer easy walking</label><label><input id="stroller" type="checkbox"> Stroller / step-free access matters</label></div>              <div class="field"><label for="dietary">Any food needs?</label><select id="dietary"><option value="">No special request</option><option value="Vegetarian">Vegetarian</option><option value="Vegan">Vegan</option><option value="Gluten-free">Gluten-free</option><option value="Dairy-free">Dairy-free</option><option value="Nut allergy">Nut allergy</option><option value="Multiple needs">Multiple needs</option></select></div></details>
-            <div class="finder-action"><button class="button button-primary" type="submit">Show My Outings</button><p class="small-note">Drive times are broad estimates, not live navigation. Submitted choices stay in this tab so you can return from Sage. Save the shortlist to keep it on this device between visits. Review current access before leaving.</p></div>
-            <noscript><p>To use the finder, enable JavaScript. You can also <a href="/arizona">browse Arizona guides</a> or <a href="https://sage.healthandtravels.com/trip-builder">open Sage</a>.</p></noscript>
-          </form>
 
-          <p class="small-note return-note" id="returnNotice" hidden></p><button class="button button-secondary" id="clearShortlist" type="button" hidden>Clear Remembered Choices</button>
-          <section class="results" id="results" aria-live="polite">
-            <div class="results-head"><div><h3 tabindex="-1" id="shortlist-heading">Choose an outing to plan</h3><p id="resultsSummary"></p></div></div>
-            <div class="result-grid" id="resultGrid"></div><p id="empty-results-links" hidden><a href="/arizona">Browse Arizona guides</a> or <a data-sage-direct href="https://sage.healthandtravels.com/trip-builder?source=health-travels-homepage&amp;utm_source=healthandtravels&amp;utm_medium=empty_shortlist&amp;utm_campaign=homepage_match">choose a destination in Sage</a>.</p>
-            <details class="save-plan"><summary>Keep this shortlist for later</summary>
-              <div class="save-plan-grid">
-                <div><h3 id="save-plan-title">Keep your shortlist</h3><p>Save these ideas on your device or email the shortlist to yourself. Choose an outing to build, save and share your complete day plan.</p></div>
-                <div class="save-plan-actions"><button class="button button-secondary" id="saveShortlist" type="button">Save My Shortlist</button><button class="button button-secondary" id="shareShortlist" type="button">Share My Shortlist</button><button class="button button-secondary" id="copyShortlist" type="button">Copy My Shortlist</button><a class="button button-secondary" id="emailShortlist" href="#">Email My Shortlist</a><a class="shortlist-extra" id="starterPackLink" href="https://newsletter.healthandtravels.com/subscribe?utm_source=healthandtravels&amp;utm_medium=adventure_finder&amp;utm_campaign=shortlist_save&amp;utm_content=starter_pack">Get the Free Starter Pack</a></div>
-              </div>
-              <p class="save-status" id="saveStatus" role="status" aria-live="polite"></p>
-              <small>“Email My Shortlist” opens your email app; Health &amp; Travels does not receive the address. Newsletter signup is handled separately by Beehiiv. See our <a href="/privacy-policy">privacy policy</a>.</small>
-            </details>
-          </section>
-        </div>
-      </div>
-    </div>
 
     <section class="featured-guides family-needs" aria-labelledby="family-needs-title">
       <div class="section-heading"><p class="eyebrow">Plan around your group</p><h2 id="family-needs-title">What would make the day easier?</h2><p>Start with the detail that matters most to your crew.</p></div>
@@ -345,6 +351,7 @@
       e.preventDefault();
       const prefs=readPreferences();
       const ranked=rankAdventures(prefs);
+      document.getElementById('shortlist-heading').textContent='Your outing shortlist';
       document.getElementById('resultGrid').innerHTML=ranked.map((a,i)=>card(a,prefs,i)).join('');
       updateSaveOptions(ranked,prefs);
       const remembered=rememberVisit();
@@ -409,6 +416,18 @@
     });
 
 
+    function showExampleOutings(){
+      const prefs={origin:'phoenix',group:'elementary',time:'half',drive:'90',activity:'scenic',dietary:'',shade:false,bathrooms:false,stroller:false,easyWalking:false};
+      const ranked=rankAdventures(prefs);
+      document.getElementById('resultGrid').innerHTML=ranked.map((a,i)=>card(a,prefs,i)).join('').replaceAll('Match ','Example ').replaceAll('Why it made your shortlist','Why consider this outing');
+      updateSaveOptions(ranked,prefs);
+      document.getElementById('shortlist-heading').textContent='Example outings from Phoenix';
+      document.getElementById('resultsSummary').textContent='Start with these examples for a family with elementary-age kids: a half day of scenic views within about 90 minutes of Phoenix. Choose your own preferences above, then select Show My Outings. Desert outings suit cooler weather; check heat and current conditions before going.';
+      document.querySelector('.save-plan').hidden=ranked.length===0;
+      document.getElementById('empty-results-links').hidden=ranked.length!==0;
+      document.getElementById('results').classList.add('active');
+    }
+
     function restoreShortlist(){
       try{
         let saved=null;
@@ -429,6 +448,7 @@
         ['shade','bathrooms','stroller'].forEach(id=>{document.getElementById(id).checked=prefs[id];});
         document.getElementById('resultGrid').innerHTML=ranked.map((a,i)=>card(a,prefs,i)).join('');
         updateSaveOptions(ranked,prefs);
+        document.getElementById('shortlist-heading').textContent='Your saved outing shortlist';
         document.getElementById('resultsSummary').textContent=ranked.length?'Welcome back. These matches use your last submitted choices and the current catalog. Check conditions before leaving.':'Your last choices are back. No outings in this catalog fit those limits. Adjust the choices above or browse the guides.';
         document.getElementById('returnNotice').hidden=false;
         document.getElementById('returnNotice').textContent='Your choices were restored on this browser. Use Clear Remembered Choices to start again.';
@@ -448,6 +468,7 @@
         document.getElementById('returnNotice').hidden=true;
         document.getElementById('resultGrid').innerHTML='';
         document.getElementById('results').classList.remove('active');
+        showExampleOutings();
         document.getElementById('clearShortlist').hidden=true;
         document.getElementById('origin').focus();
       }catch(error){
@@ -460,6 +481,7 @@
       if(typeof gtag==='function') gtag('event','sage_cta_click',{source_page:'homepage',placement:'known_destination'});
     }));
     restoreShortlist();
+    if(!currentShortlist) showExampleOutings();
     document.getElementById('fountain-plan-shortcut').addEventListener('click',event=>{
       event.preventDefault();
       applyFountainPick(document);
@@ -489,3 +511,4 @@
   <script src="/planner-home.js"></script>
 </body>
 </html>
+
