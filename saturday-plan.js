@@ -78,7 +78,8 @@
       // Gmail Chat URLs contain the signed-in account index. Drop it and use
       // the same room's account-neutral Chat URL so recipients can choose an account.
       if (!room && (url.hostname === 'mail.google.com' || url.hostname === 'chat.google.com') &&
-          (/^\/chat(?:\/u\/\d+)?\/?$/.test(url.pathname) || /^\/u\/\d+\/?$/.test(url.pathname))) {
+          (/^\/chat(?:\/u\/\d+)?\/?$/.test(url.pathname) || /^\/u\/\d+\/?$/.test(url.pathname) ||
+           (url.hostname === 'mail.google.com' && /^\/mail\/u\/\d+\/?$/.test(url.pathname)))) {
         room = url.hash.match(/^#chat\/space\/([A-Za-z0-9_-]{4,120})\/?$/);
       }
       if (!room) throw new Error(error);
